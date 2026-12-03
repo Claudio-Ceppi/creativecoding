@@ -145,7 +145,7 @@ export class Robot{
     this.ledMats=[];
     for(const {g,side} of T.led){ const mat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x000000,roughness:.25,metalness:0,transparent:true,opacity:.92});
       mat.userData.side=side; this.ledMats.push(mat); this.model.add(new THREE.Mesh(g,mat)) }
-    this.setLed(led!=null?led:(team==='A'?ORANGE_HEX:0xffffff),1.6);
+    this.setLed(led!=null?led:ORANGE_HEX,1.6);
     if(display){ const G=mbGeo(); this.disp=[new THREE.InstancedMesh(G.core,G.coreM,25),new THREE.InstancedMesh(G.halo,G.haloM,25)];
       for(const m of this.disp){ m.count=0; m.frustumCulled=false; m.renderOrder=2; this.model.add(m) } this.dispMask=0 }
   }

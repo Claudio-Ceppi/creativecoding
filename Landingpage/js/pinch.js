@@ -50,7 +50,7 @@ export const Pinch={
   seq:-1, tw:null, tt:null, tl:null, cw:null, ct:null, cl:null,
   seen:null,          // ultima volta (s) che la mano è stata vista; null = la mano non ha il controllo
   mine:{},            // valori cambiati a mano mentre la mano c'era: { w, tr, lh }
-  init(){ this.t=$('#wText'); this.btn=$('#handBtn'); this.lbl=this.btn.querySelector('.lbl'); this.cv=$('#handCv'); this.msg=$('#handMsg');
+  init(){ this.t=$('#wText'); this.btn=$('#handBtn'); this.lbl=this.btn.querySelector('.lbl'); this.cv=$('#handCv'); this.msg=$('#handMsg'); this.head=$('#head');
     this.u=Cam.user($('#trial'),dt=>this.frame(dt));
     Cam.listen((s,m)=>this.show(s,m));
     addEventListener('resize',()=>this.wrap());
@@ -73,7 +73,10 @@ export const Pinch={
     this.msg.textContent=s==='error'?m:''; this.wrap() },
   frame(dt){
     Cam.draw(this.cv,{line:[4,8],only:0,tint:'#F54128',mark:'#fff'});
-    const now=Cam.now(), here=!!(Cam.fresh()&&Cam.hands[0]);
+    // prompt 35: la mano comanda solo mentre il testo del Trial si vede sotto il menu; più in basso (box Specimen)
+    // peso, Tracking e Leading non cambiano, così l'altezza del Trial non sposta la pagina
+    const r=this.t.getBoundingClientRect(), top=this.head?this.head.getBoundingClientRect().bottom:0, seenText=r.bottom>top&&r.top<innerHeight;
+    const now=Cam.now(), here=!!(Cam.fresh()&&Cam.hands[0])&&seenText;
     if(this.seen!=null&&now-this.seen>PINCH.lost) this.reset();      // mano uscita: lascia il controllo
     if(here){ if(this.seen==null) this.reset(); this.seen=now }       // mano (ri)entrata: si riparte da zero
     if(Cam.seq!==this.seq){ this.seq=Cam.seq; const h=Cam.hands[0];

@@ -106,7 +106,8 @@ export const Game={
   setView(v){ this.view=v; document.querySelectorAll('#match [data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v)) },
   sync(){ const ph=innerWidth<960;
     document.getElementById('touchpad').hidden=!(ph&&this.mode!=='phone'&&this.state!=='off');
-    const k=document.getElementById('keys'); if(k) k.textContent=this.mode==='two'?'A  W A S D   ·   B  ← ↑ → ↓':this.mode==='bot'?(ph?'':'W A S D  /  ← ↑ → ↓'):'';
+    const AR='<b class="kar">← ↑ → ↓</b>';   // frecce: Autoscape non le ha → font di riserva in grassetto, asta spessa come W A S D (prompt 33)
+    const k=document.getElementById('keys'); if(k) k.innerHTML=this.mode==='two'?'A  W A S D   ·   B  '+AR:this.mode==='bot'?(ph?'':'W A S D  /  '+AR):'';
     this.btn() },
   btn(){ const s=this.state, b=document.getElementById('startBtn');
     b.textContent=s==='over'?'Play again':s==='playing'?(this.paused?'Resume':'Pause'):s==='ready'?'Start':s==='ended'||s==='finale'?'Skip':'…';

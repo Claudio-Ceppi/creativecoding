@@ -292,6 +292,7 @@ input[type=range]:focus-visible{outline:2px solid var(--orange);outline-offset:3
 .seg button{font-size:var(--f-menu);padding:0 var(--LBL)}
 .seg button[aria-pressed=true]{background:var(--orange)}
 .keys{position:absolute;grid-column:auto;right:var(--M);bottom:0;font-size:var(--f-menu);line-height:1;opacity:.6;text-align:right;white-space:nowrap}   /* angolo in basso a destra: margine destro = margine inferiore */
+.keys .kar{font-weight:700}   /* prompt 33: frecce dal font di riserva (Menlo), in grassetto l'asta è 0,11 em ≈ W A S D a peso 114 (0,115 em); prima 0,083 em */
 #match.playing .keys{opacity:0;transition:opacity 1s 2s}
 /* Phones: due QR grandi e centrati, nient'altro */
 .qr{position:absolute;left:0;right:0;top:var(--head-h);bottom:calc(var(--M) + 44*var(--u) + var(--GUT));display:flex;align-items:center;justify-content:center;gap:calc(var(--GUT)*6);background:#000;color:#fff;font-size:var(--f-menu);z-index:2}
