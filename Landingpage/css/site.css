@@ -1,0 +1,336 @@
+/* =====================================================================
+   LL AUTOSCAPE — DIGITAL SPECIMEN v6
+   Una sola griglia dall'alto in basso: 12 colonne con i margini del menu (base 1440: margine 28, intervallo 16),
+   telefono 6 colonne (base 390: margine 14, intervallo 10). Solo i colori del poster e solo Autoscape Straight Var.
+   ===================================================================== */
+@font-face{ font-family:'AS'; src:url('../fonts/AutoscapeStraightVar.ttf') format('truetype-variations'),url('../fonts/AutoscapeStraightVar.ttf') format('truetype'); font-weight:50 140; font-style:normal; font-display:block }
+:root{
+  --orange:#F54128; --grid:#C4C4C4;
+  --font:'AS',ui-monospace,Menlo,monospace;
+  --u:calc(min(100vw,1920px) / 1440);
+  --M:calc(28*var(--u)); --GUT:calc(16*var(--u)); --LBL:calc(8*var(--u)); --PS:calc(11*var(--u)); --PL:calc(22*var(--u));
+  --LW:max(1px,calc(1.5*var(--u)));
+  --f-menu:calc(17*var(--u)); --f-text:calc(19*var(--u)); --f-label:var(--f-menu);
+  --head-h:calc(52*var(--u)); --cols:12;
+  --ease:cubic-bezier(.65,0,.35,1);
+}
+@media (max-width:959px){ :root{ --u:calc(100vw / 390); --M:calc(14*var(--u)); --GUT:calc(10*var(--u)); --LBL:calc(6*var(--u)); --PS:calc(9*var(--u)); --PL:calc(12*var(--u));
+  --LW:1px; --f-menu:calc(12*var(--u)); --f-text:calc(14*var(--u)); --f-label:var(--f-menu); --head-h:calc(42*var(--u)); --cols:6 } }
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--pagebg,var(--orange));-webkit-text-size-adjust:100%;scrollbar-color:var(--sbthumb,rgba(0,0,0,.45)) var(--pagebg,var(--orange));
+  --cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='36' viewBox='-6 -6 84 98'%3E%3Cpath d='M0 0 L66 40 L36 47 L19 80 Z' fill='%23000' stroke='%23F54128' stroke-width='5' stroke-linejoin='miter'/%3E%3C/svg%3E") 2 2}
+html,html *{cursor:var(--cur),default!important}
+/* cursore disegnato nella pagina (js/cursor.js): stessa freccia, bordo del colore dello sfondo sotto il puntatore */
+html.dcur,html.dcur *{cursor:none!important}
+#cur{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;display:none;overflow:visible;will-change:transform}
+html.dcur #cur{display:block}
+html::-webkit-scrollbar{width:12px;background:var(--pagebg,var(--orange))} html::-webkit-scrollbar-thumb{background:var(--sbthumb,rgba(0,0,0,.45));border:3px solid var(--pagebg,var(--orange));border-radius:6px}
+.lenis.lenis-stopped{overflow:hidden}
+html.lenis,html.lenis body{height:auto} .lenis.lenis-smooth{scroll-behavior:auto!important}
+html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--pagebg,var(--orange));color:#000;font-family:var(--font);font-weight:114;font-size:var(--f-text);line-height:1.3;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-synthesis:none;overflow-x:clip}
+a{color:inherit} button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+svg{display:block} .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+::selection{background:#000;color:var(--orange)}
+
+/* ---------- la griglia ---------- */
+.g12{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--GUT);padding:0 var(--M)}
+.c1{grid-column:1/2}.c2{grid-column:2/3}.c3{grid-column:3/4}.c4{grid-column:4/5}.c5{grid-column:5/6}.c11{grid-column:11/12}.c12{grid-column:12/13}
+.c1-2{grid-column:1/3}.c1-3{grid-column:1/4}.c1-4{grid-column:1/5}.c1-5{grid-column:1/6}.c1-6{grid-column:1/7}.c1-12{grid-column:1/13}
+.c3-6{grid-column:3/7}.c4-6{grid-column:4/7}.c5-6{grid-column:5/7}.c9-10{grid-column:9/11}.c5-8{grid-column:5/9}.c5-12{grid-column:5/13}.c6-7{grid-column:6/8}.c6-12{grid-column:6/13}.c7-8{grid-column:7/9}
+.c7-9{grid-column:7/10}.c7-12{grid-column:7/13}.c8-9{grid-column:8/10}.c9-12{grid-column:9/13}.c10-12{grid-column:10/13}.c11-12{grid-column:11/13}
+@media (max-width:959px){
+  .c1-4,.c5-8,.c9-12,.c1-5,.c1-6,.c5-12,.c6-12,.c7-12,.c1-12,.c3-6{grid-column:1/-1}
+  .c1-3,.c4-6,.c7-9,.c10-12{grid-column:span 3}
+  .c4,.c5,.c5-6,.c6-7,.c8-9,.c9-10,.c11-12,.c7-8,.c1-2{grid-column:span 2}
+  .ctl .wmod{grid-column:1/-1}
+  .c11,.c12{grid-column:auto}
+}
+
+/* ---------- temi ---------- */
+.sec{position:relative;background:var(--bg);color:var(--fg)}
+.t-orange{--bg:var(--orange);--fg:#000}
+.t-black{--bg:#000;--fg:#fff}
+.t-white{--bg:#fff;--fg:#000}
+.t-grey{--bg:var(--grid);--fg:#000}
+.t-field{--bg:#000;--fg:#fff}
+
+/* ---------- menu: tutte le voci con lo stesso corpo e lo stesso peso ---------- */
+.head{position:fixed;left:0;right:0;top:0;z-index:40;height:var(--head-h);align-items:center;font-size:var(--f-menu);line-height:1;
+  color:var(--hfg,#000);background:var(--hbar,var(--orange))}
+.head .htop{position:absolute;inset:0;pointer-events:none;color:var(--hfg);background:var(--hbar);align-items:center;clip-path:inset(0 100% 0 0);visibility:hidden}
+.head .htop[data-on]{visibility:visible}
+.head a{text-decoration:none;white-space:nowrap}
+.head .logo{grid-column:1/4}.head .snd{grid-column:10/11;white-space:nowrap}.head .buy{grid-column:11/13}
+.head .nav{grid-column:4/8;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--GUT)}
+.head .nav a{color:var(--hdim,rgba(0,0,0,.5))}.head .nav a:hover,.head .nav a.on{color:inherit}
+.head button{text-align:left;color:var(--hdim,rgba(0,0,0,.5))}.head button[aria-pressed=true],.head button:hover{color:inherit}
+.head .buy{text-align:right}
+@media (max-width:959px){ .head .nav{display:none} .head .logo{grid-column:1/3} .head .snd{grid-column:4/5} .head .buy{grid-column:5/7} }
+#gl{position:fixed;left:0;top:0;width:100%;height:100%;z-index:20;pointer-events:none;display:block}
+
+/* ---------- apertura ---------- */
+#intro{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding-top:calc(var(--head-h) + var(--GUT))}
+.credits{font-size:var(--f-menu);line-height:1.3;white-space:nowrap}
+.credits ul{list-style:none;margin:0;padding:0}
+.cA{grid-column:1/4}.cL{grid-column:4/7}.cN{grid-column:7/10}.cY{grid-column:10/11}
+.titlewrap{flex:1;display:flex;align-items:flex-end;padding:0 var(--M) var(--M);min-height:0}
+#heroWord{width:100%;overflow:visible;touch-action:pan-y}
+#heroWord path{fill:#fff}
+@media (max-width:959px){ .credits{white-space:normal} .cA{grid-column:1/4}.cL{display:none}.cN{grid-column:4/7}.cY{display:none} }
+
+/* ---------- history (come la pagina About di Lineto) ---------- */
+#history{padding:calc(var(--head-h) + var(--GUT)*4) 0 calc(var(--GUT)*8)}
+.hist{border-top:var(--LW) solid #000;padding-top:var(--GUT)}
+.hcol{border-left:var(--LW) solid #000;padding-left:var(--PS);min-width:0}
+.hcol p{margin:0 0 1em;max-width:46ch}
+.lab{display:block;font:inherit;font-size:var(--f-menu);margin:0 0 calc(var(--GUT)*1.2)}
+.hcol p + .lab{margin-top:calc(var(--GUT)*2)}
+@media (max-width:959px){ .hcol{margin-bottom:calc(var(--GUT)*3)} }
+
+/* ---------- dopo Trial: box come la scheda Specimen di Lineto (prompt 15) ----------
+   stesso intervallo --GUT tra tutti i box, in orizzontale e in verticale; pesi fissi (--w) */
+#specimen{padding:calc(var(--GUT)*2) 0 calc(var(--GUT)*8);--bp:calc(24*var(--u));--hA:calc(560*var(--u));--hS:calc(200*var(--u))}
+.spec{row-gap:var(--GUT)}
+.bx{padding:var(--bp);color:#000;min-width:0;overflow:hidden;font-weight:var(--w,114);hyphens:auto;-webkit-hyphens:auto}
+.b-or{background:var(--orange)} .b-wh{background:#fff} .b-gr{background:var(--grid)}
+.bx p{margin:0;text-wrap:pretty}
+.bxA{height:var(--hA);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bxA span{font-size:calc(var(--hA) * var(--capA,.6) / .7);font-weight:140;line-height:1;text-box:trim-both cap alphabetic}
+.bxT{display:flex;flex-direction:column;justify-content:center}
+.bxT p{font-size:calc(38.2*var(--u));font-weight:100;line-height:calc((var(--hA) - var(--bp)*2 - .7em) / 10);text-box:trim-both cap alphabetic;hyphens:none;-webkit-hyphens:none}
+.bxC{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--GUT)}
+.bxC p{font-size:calc(20*var(--u));line-height:1.35;font-weight:var(--w)}
+.bxS{height:var(--hS);display:flex;align-items:center;justify-content:center;text-align:center;font-size:calc(36*var(--u));line-height:1;white-space:nowrap}
+.bxL ol{margin:0;padding:0;list-style:none;counter-reset:n;font-size:calc(22*var(--u));line-height:1.4}
+.bxL li{counter-increment:n;display:grid;grid-template-columns:3.2ch 1fr}
+.bxL li::before{content:counter(n) "."}
+.bxW{display:flex;align-items:center;justify-content:center;text-align:center}
+.bxW p{font-size:calc(100*var(--u));font-weight:100;line-height:1.05;hyphens:none;-webkit-hyphens:none}
+.bxW span{display:block;white-space:nowrap}
+@media (max-width:959px){
+  #specimen{--bp:calc(14*var(--u));--hA:calc(300*var(--u));--hS:calc(110*var(--u))}
+  .spec > .bx{grid-column:1/-1}
+  .bxT p{font-size:calc(18*var(--u));line-height:1.25}
+  .bxC{grid-template-columns:1fr;row-gap:calc(var(--GUT)*2.5)}
+  .bxC p{font-size:var(--f-text)}
+  .bxS{font-size:calc(20*var(--u))}
+  .bxL ol{font-size:var(--f-text)}
+  .bxW{padding-block:calc(var(--bp)*2)}
+  .bxW p{font-size:calc(38*var(--u))}
+}
+
+/* ---------- passaggi di colore: il robot spinge il bordo del colore nuovo ---------- */
+.pin{height:var(--len)}
+.stick{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:var(--bg)}
+#wipeTop{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:19;pointer-events:none;visibility:hidden;overflow:hidden;contain:strict}
+#wipeTop .paint{position:absolute;inset:0;background:var(--to);overflow:hidden;will-change:transform;box-shadow:0 -2px 0 var(--to)}   /* 2 px sopra: copre la riga del colore nuovo quando la sezione cade a metà pixel */
+#wipeTop .pi{position:absolute;inset:0;will-change:transform}
+.wtitle{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 var(--M);color:var(--tc);overflow:visible}
+.wtitle svg{width:100%;overflow:visible}
+
+/* ---------- moduli di controllo (come nel poster) ---------- */
+.mod{display:flex;flex-direction:column;min-width:0}
+.mlab{font-size:var(--f-label);line-height:1;margin-bottom:var(--LBL)}
+/* stili predefiniti (prompt 13): nomi a destra del titolo "Weight", come le schede (attivo pieno, gli altri grigi), stesso corpo e stessa riga */
+.mhead{display:flex;justify-content:space-between;align-items:baseline;gap:var(--PS);white-space:nowrap}
+.sty{display:flex;gap:var(--PS)}
+.sty button{font-size:var(--f-label);line-height:1;opacity:.4}
+.sty button:hover,.sty button[aria-pressed=true]{opacity:1}
+.sty button:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.slider{display:flex;align-items:center;gap:var(--PS);background:#fff;color:#000;height:calc(60*var(--u) - var(--f-label)*.7 - var(--LBL) + 20*var(--u));min-height:34px;padding:0 var(--PS);font-size:var(--f-label);line-height:1}
+.slider input{flex:1;min-width:0}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:24px;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:max(1px,calc(1.5*var(--u)));background:#000}
+input[type=range]::-moz-range-track{height:max(1px,calc(1.5*var(--u)));background:#000}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#000;border:0;margin-top:-6.3px}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#000;border:0}
+input[type=range]:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.va{background:#fff;color:#000;height:calc(60*var(--u) - var(--f-label)*.7 - var(--LBL) + 20*var(--u));min-height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(3*var(--u))}
+.va b{font-weight:114;font-size:calc(30*var(--u));line-height:.8}
+.va svg{width:calc(42*var(--u));min-width:30px;height:auto;fill:none;stroke:#000;stroke-width:1.5}
+.stepper{display:grid;grid-template-columns:calc(28*var(--u)) 1fr calc(28*var(--u));background:#fff;color:#000;height:calc(60*var(--u) - var(--f-label)*.7 - var(--LBL) + 20*var(--u));min-height:34px}
+.stepper .side{background:#000;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(5*var(--u))}
+.stepper{position:relative}
+/* lato destro uguale al sinistro: la freccia giù sta alla stessa altezza di quella a sinistra */
+.stepper .side .ph{display:block;width:100%;padding:calc(3*var(--u)) 0;visibility:hidden}
+.stepper .side .ph::before{content:"";display:block;margin:0 auto;width:calc(14*var(--u));min-width:10px;aspect-ratio:14/8}
+/* tendina dei valori */
+/* tendina dei valori (componente comune, js/sections.js dropdown): sotto il box e larga quanto il box; ogni voce ha la riga grigia
+   in alto (anche la prima, fa da bordo superiore), così tutte le voci sono alte uguali e l'aggancio mostra solo voci intere */
+.ddl{position:absolute;left:0;right:0;top:100%;z-index:30;margin:var(--LBL) 0 0;padding:0;list-style:none;background:#fff;color:#000;
+  border:var(--LW) solid var(--grid);border-top:0;max-height:calc(44*var(--u)*6);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-snap-type:y mandatory;font-size:var(--f-menu);display:none}
+.ddl.on{display:block}
+.ddl li{scroll-snap-align:start}
+.ddl button{display:block;width:100%;text-align:right;padding:calc(8*var(--u)) var(--PS);font-variant-numeric:tabular-nums;border-top:var(--LW) solid var(--grid)}
+.ddl button:hover,.ddl button:focus-visible{background:var(--grid);outline:0} .ddl button[aria-selected=true]{background:var(--orange)}
+.stepper .side button{width:100%;display:flex;justify-content:center;padding:calc(3*var(--u)) 0}
+.stepper svg{width:calc(14*var(--u));min-width:10px;height:auto;fill:none;stroke:#fff;stroke-width:2}
+.t-black .stepper,.t-black .va,.t-black .slider{box-shadow:0 0 0 var(--LW) #fff}
+.t-white .stepper,.t-white .va,.t-white .slider{box-shadow:inset 0 0 0 var(--LW) var(--grid)}
+.stepper output{display:flex;align-items:center;justify-content:center;font-size:calc(30*var(--u));line-height:1;font-variant-numeric:tabular-nums}
+@media (max-width:959px){ .mlab{font-size:var(--f-menu)} .va b{font-size:calc(18*var(--u))} .t-black .stepper,.t-black .va,.t-black .slider{box-shadow:0 0 0 var(--LW) #fff}
+.t-white .stepper,.t-white .va,.t-white .slider{box-shadow:inset 0 0 0 var(--LW) var(--grid)}
+.stepper output{font-size:calc(17*var(--u))} .slider{font-size:var(--f-menu)} }
+
+/* ---------- trial ---------- */
+#trial{min-height:100vh;padding:calc(var(--head-h) + var(--GUT)*2) 0 calc(var(--GUT)*6)}
+.ctl{row-gap:var(--GUT)}
+/* Trial su una riga (prompt 24): Weight in 3 colonne; numeri dello slider grandi come quelli di Tracking/Leading/Size
+   (la linea si accorcia), stili Light · Regular · Bold più distanziati. Anche in Glyphs (prompt 27) */
+#trial .slider,#glyphs .slider{font-size:calc(30*var(--u))}
+#trial .sty,#glyphs .sty{gap:var(--PL)}
+/* pulsante della camera (Pinch off/on) grande come i numeri (prompt 24 b); pallino in proporzione così la scritta sta nelle 2 colonne.
+   Telefono: scritta al corpo del menu come prima (scelta dell'utente: grande non sta in 2 colonne) */
+#trial .hand{font-size:calc(30*var(--u))}
+#trial .hand .dot{width:calc(12*var(--u));height:calc(12*var(--u))}
+@media (max-width:959px){ #trial .slider,#glyphs .slider{font-size:calc(17*var(--u))} #trial .hand{font-size:var(--f-menu)} #trial .hand .dot{width:12px;height:12px} }
+.wtext{margin-top:calc(var(--GUT)*3);outline:none;font-weight:var(--tw,114);letter-spacing:var(--ttr,0em);font-size:var(--ts,200px);line-height:var(--tlh,1);overflow-wrap:anywhere;color:#fff}
+.wtext:focus{caret-color:var(--orange)}
+/* tutto ciò che sta dentro il testo (ora, città, testo incollato prima del prompt 16 h) prende font, corpo, peso, spaziatura e colore del Trial */
+.wtext *{font:inherit!important;font-variation-settings:inherit!important;font-feature-settings:inherit!important;letter-spacing:inherit!important;color:inherit!important;background:none!important;text-decoration:none!important;margin:0!important;padding:0!important}
+.hand{width:100%;height:calc(60*var(--u) - var(--f-label)*.7 - var(--LBL) + 20*var(--u));min-height:34px;display:flex;align-items:center;gap:var(--LBL);padding:0 var(--PS);background:#fff;color:#000;font-size:var(--f-label)}
+.hand .dot{width:12px;height:12px;border-radius:50%;background:#000;flex:none}
+.hand[aria-pressed=true] .dot{background:var(--orange)}
+.hand[disabled]{opacity:.5}
+/* camera del Pinch (prompt 16): quadrato largo quanto il pulsante, subito sotto; messaggio senza camera sotto il pulsante (come lo stato dei QR) */
+.hmod{position:relative}
+#handCv{position:absolute;left:0;top:calc(100% + var(--GUT));width:100%;aspect-ratio:1;height:auto;display:none;background:#000;z-index:2}
+#handCv.on{display:block}
+.hmsg{position:absolute;right:0;top:calc(100% + var(--LBL));white-space:nowrap;font-size:var(--f-label);line-height:1;color:rgba(255,255,255,.5)}
+.hmsg:empty{display:none}
+/* con la camera accesa il testo del Trial va a capo prima del riquadro (prompt 16 d): misure da pinch.js wrap() */
+.wtext.camwrap::before{content:'';float:var(--camside,right);width:var(--camw,0);height:var(--camh,0)}
+@media (max-width:959px){ .hand{font-size:var(--f-menu)} .hmsg{left:0;right:auto} }
+
+/* ---------- glyphs ---------- */
+#glyphs{padding:var(--head-h) 0 calc(var(--GUT)*8);--tabs-h:calc(var(--f-menu) + 26*var(--u))}
+/* schede: come le voci del menu (stesso corpo; attiva nera, le altre grigie), fisse sotto il menu */
+.tabs{position:sticky;top:var(--head-h);z-index:6;background:#fff;height:var(--tabs-h);align-items:center;margin-bottom:calc(var(--GUT)*2);box-shadow:0 var(--LW) 0 0 var(--grid)}
+.tabs button{font-size:var(--f-menu);line-height:1;text-align:left;color:rgba(0,0,0,.4);white-space:nowrap}
+.tabs button:hover,.tabs button[aria-selected=true]{color:#000}
+@media (max-width:959px){ .tabs .c1{grid-column:1/3} .tabs .c2{grid-column:3/5} .tabs .c3{grid-column:5/7} }
+.gt{align-items:start}
+.gleft{position:sticky;top:calc(var(--head-h) + var(--tabs-h) + var(--GUT)*2);display:flex;flex-direction:column;gap:var(--GUT)}
+#gBig{width:100%;display:block}
+.ginfo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:0;font-size:var(--f-menu);line-height:1.35}
+.ginfo dt,.ginfo dd{border-top:var(--LW) solid var(--grid);padding:calc(6*var(--u)) 0}
+.ginfo dd{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gctl{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:var(--GUT)}
+.gright{min-width:0}
+/* panoramica dei glifi come su lineto.com: griglia di celle con linee sottili, gruppi con un titolo al corpo del menu */
+.gg + .gg{margin-top:calc(var(--GUT)*3)}
+/* prompt 24 b: linea di base → linea grigia sotto = come nelle schede in alto (13 unità + 0,1 corpo; interlinea 1,3 → la base sta 0,25 corpi sopra il fondo della riga) */
+.gg h3{font:inherit;font-size:var(--f-menu);margin:0 0 calc(13*var(--u) - .15em)}
+.ggrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));border-top:var(--LW) solid transparent;border-left:var(--LW) solid var(--grid)}
+/* prompt 24 (Glyphs): la linea in alto la disegnano solo le celle della prima riga (nello spazio del bordo trasparente qui sopra):
+   nei gruppi con meno celle di una riga (Fractions, Ordinals, Standard Ligatures, Localized Forms, Stylistic Set 2 e 3) non arriva più al bordo destro */
+.ggrid button:nth-child(-n+10)::before{content:'';position:absolute;left:0;right:0;top:calc(-1*var(--LW));height:var(--LW);background:var(--grid)}
+.ggrid button:first-child::before{left:calc(-1*var(--LW))}
+.ggrid button{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:calc(44*var(--u));font-weight:var(--gw,114);letter-spacing:0;line-height:1;outline:none;
+  border-right:var(--LW) solid var(--grid);border-bottom:var(--LW) solid var(--grid)}
+/* come la Glyph overview di lineto.com: il numero dentro il quadratino, in alto a sinistra */
+.ggrid button i{position:absolute;left:calc(6*var(--u));top:calc(6*var(--u));font-style:normal;font-size:max(9px,calc(11*var(--u)));font-weight:114;color:rgba(0,0,0,.45);font-variant-numeric:tabular-nums;line-height:1;
+  max-width:calc(100% - 12*var(--u));overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ggrid button span{transform:translateY(calc(4*var(--u)))}
+/* prompt 12: il glifo è disegnato dai contorni veri, nello stesso riquadro del testo di prima (larghezza 640, alto 1 em, linea di base a 0,9 em) */
+.ggrid button svg{display:block;width:.64em;height:1em;overflow:visible;fill:currentColor}
+.ggrid button:hover,.ggrid button.on{color:var(--orange)}
+.ggrid button:focus-visible{box-shadow:inset 0 0 0 var(--LW) var(--orange)}
+.frow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) minmax(0,3fr);column-gap:var(--GUT);border-top:var(--LW) solid var(--grid);padding:var(--GUT) 0;align-items:baseline}
+.frow .fn{font-size:var(--f-menu)}
+.frow .fs{font-size:calc(40*var(--u));line-height:1.1;font-weight:var(--gw,114);overflow-wrap:anywhere}
+.frow .fs.after{color:var(--orange)}
+.frow.fhead{border:0;padding-bottom:calc(13*var(--u) - .15em);font-size:var(--f-menu);color:rgba(0,0,0,.4)}   /* prompt 24 b: stessa distanza dalla linea sotto delle schede in alto */
+/* prompt 24: sul computer (riquadro a sinistra) la cima delle maiuscole del primo testo a destra ("Uppercase" in Glyphs, "Feature / Off / On" in Features)
+   sta sulla linea in alto del riquadro: riga tagliata alla Cap height (700, OS/2), niente spazio sopra. Technical invariato (scelta dell'utente) */
+@media (min-width:960px){ .gg:first-child h3,.frow.fhead span{text-box:trim-start cap alphabetic} .frow.fhead{padding-top:0} }
+/* technical come su lineto.com: righe a due colonne separate da linee sottili */
+.tech{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr);column-gap:var(--GUT);margin:0;font-size:var(--f-menu);line-height:1.4}
+.tech dt{color:rgba(0,0,0,.45)}
+.tech dt,.tech dd{border-top:var(--LW) solid var(--grid);padding:calc(10*var(--u)) 0}
+.tech dd{margin:0}
+@media (max-width:959px){ .ggrid button i{font-size:8px} .gleft{position:static;margin-bottom:calc(var(--GUT)*3)} .ggrid{grid-template-columns:repeat(6,minmax(0,1fr))} .ggrid button:nth-child(n+7)::before{content:none} .ggrid button{font-size:calc(26*var(--u))} .frow .fs{font-size:calc(24*var(--u))} .gctl{grid-template-columns:1fr} }
+
+/* ---------- play: corsa, stadio, partita ---------- */
+#match{height:100vh;height:100lvh;overflow:hidden;box-shadow:0 -2px 0 #000}   /* 2 px di nero sopra: la cima di Play cade a metà pixel e la pagina si ferma sui pixel interi → copre la riga di Glyphs (bianca) che restava visibile in cima (prompt 09c bis) */
+.hud{position:absolute;inset:0;z-index:25;pointer-events:none;color:#fff}
+.hud button,.hud .qr,.hud .touchpad{pointer-events:auto}
+#band{position:absolute;left:0;top:0;pointer-events:none}
+#cardSvg{position:absolute;display:none;pointer-events:none;overflow:hidden}
+.runhud{position:absolute;inset:0;transition:opacity .4s}
+.hint{position:absolute;left:50%;bottom:calc(var(--M)*2);transform:translateX(-50%);font-size:var(--f-menu);opacity:0;transition:opacity .5s}
+.hint.on{opacity:1}
+.gamehud{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+#match.is-game .gamehud{opacity:1;visibility:visible;transition:opacity .6s}
+#match.is-game .runhud{opacity:0;visibility:hidden}
+.gamehud .top{position:absolute;left:0;right:0;top:calc(var(--head-h) + var(--LBL));row-gap:0}
+#score{grid-column:5/9;justify-self:center;width:calc((75% - var(--GUT)/4)*var(--ss,1));grid-row:1;aspect-ratio:1384/376;background:#fff;position:relative;z-index:2}
+#score svg.frame{position:absolute;left:0;top:0;width:100%;overflow:visible;pointer-events:none}
+/* tempo: un piccolo pezzo bianco attaccato sotto la banda, centrato sul risultato */
+.gamehud .clock{grid-column:6/8;grid-row:2;justify-self:center;width:4.6em}   /* appena più largo del testo (prompt 09 f) */
+/* il numero sta sopra il bianco del risultato (z 2): la cima delle cifre è sul bordo del risultato e non va tagliata (prompt 25 b) */
+.clock span{position:relative;z-index:3}
+/* prompt 25: alto = Cap height + 2 × margine interno del risultato (--spl, da Score.layout): numero con lo stesso margine sopra e sotto dentro la cornice; --ss = scala del risultato */
+#score svg{width:100%;height:100%;overflow:hidden}
+.clock{position:relative;padding:0 0 calc(2*var(--spl,5px));background:#fff;color:#000;display:block;text-align:center;text-box:trim-both cap alphabetic;font-size:calc(var(--f-menu)*var(--ss,1));font-weight:114;font-variant-numeric:tabular-nums;line-height:1}
+/* replay dei gol nel finale (js/replay.js): stesso posto e stessa misura del risultato; barra nera, linea di avanzamento, chi e quando */
+.rph{grid-column:5/9;grid-row:1;justify-self:center;align-self:stretch;width:calc((75% - var(--GUT)/4)*var(--ss,1));display:none;flex-direction:column;background:#fff;color:#000;font-size:var(--f-menu);font-weight:114;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+.rph span{flex:1;display:flex;align-items:center;justify-content:center}
+.rph #rpTitle{background:#000;color:#fff}
+.rph i{display:block;height:3px}
+.rph u{display:block;height:100%;width:0;background:var(--orange)}
+.gamehud .top.replaying .rph{display:flex}
+.gamehud .top.replaying #score,.gamehud .top.replaying #clock{visibility:hidden}
+.pctl{position:absolute;left:0;right:0;bottom:var(--M);align-items:center;row-gap:var(--LBL)}
+.go{height:calc(44*var(--u));min-height:34px;background:var(--orange);color:#000;font-size:var(--f-label);text-align:left;padding:0 var(--PS)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#fff;color:#000;height:calc(44*var(--u));min-height:34px}
+.seg button{font-size:var(--f-menu);padding:0 var(--LBL)}
+.seg button[aria-pressed=true]{background:var(--orange)}
+.keys{position:absolute;grid-column:auto;right:var(--M);bottom:0;font-size:var(--f-menu);line-height:1;opacity:.6;text-align:right;white-space:nowrap}   /* angolo in basso a destra: margine destro = margine inferiore */
+#match.playing .keys{opacity:0;transition:opacity 1s 2s}
+/* Phones: due QR grandi e centrati, nient'altro */
+.qr{position:absolute;left:0;right:0;top:var(--head-h);bottom:calc(var(--M) + 44*var(--u) + var(--GUT));display:flex;align-items:center;justify-content:center;gap:calc(var(--GUT)*6);background:#000;color:#fff;font-size:var(--f-menu);z-index:2}
+.qr[hidden]{display:none}
+.qrc{display:flex;flex-direction:column;gap:var(--GUT);align-items:flex-start}
+.qrc canvas{width:min(34vh,30vw);height:auto;image-rendering:pixelated;display:block}
+.qrc span{position:relative} .qrc i{position:absolute;left:0;top:100%;white-space:nowrap;font-style:normal;color:rgba(255,255,255,.5)} .qrc span.ok i{color:var(--orange)}
+.qr.warn .qrc{display:none}
+.qr p{margin:0;max-width:52ch;text-align:left;line-height:1.4} .qr p b{font-weight:140}
+@media (max-width:959px){ .qr{flex-direction:column;gap:calc(var(--GUT)*2)} .qrc canvas{width:min(28vh,60vw)} }
+.touchpad{position:absolute;left:0;right:0;bottom:calc(var(--M) + 100px);height:34vh;display:grid;grid-template-columns:1fr 1fr;touch-action:none}
+.touchpad[hidden]{display:none}
+.tz{position:relative}
+.tz i{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.85);left:50%;top:50%;opacity:0;transition:opacity .2s}
+.tz.on i{opacity:1}
+@media (max-width:959px){ #score,.rph{grid-column:1/-1;width:100%} .gamehud .clock{grid-column:3/5} .keys{display:none} .pctl .go{grid-column:1/3} .pctl .seg:nth-of-type(1){grid-column:3/7} .pctl .seg:nth-of-type(2){grid-column:1/3} }
+/* schermo intero (prompt 09c, js/fullscreen.js): pulsante quadrato subito a destra di TV/Top, messaggio accanto */
+.fsw{grid-column:9/13;display:flex;align-items:center;gap:var(--GUT);min-width:0}
+.fsw[hidden]{display:none}
+.fsb{flex:none;height:calc(44*var(--u));min-height:34px;aspect-ratio:1/1;background:#fff;color:#000;display:flex;align-items:center;justify-content:center}
+.fsb svg{width:var(--f-menu);height:var(--f-menu);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:square;stroke-linejoin:miter;overflow:visible}
+.fsb .i-out,.fsb.exit .i-in{display:none} .fsb.exit .i-out{display:inline}
+.fsmsg{font-size:var(--f-menu);line-height:1;white-space:nowrap;opacity:0}
+.fsmsg.on{opacity:1}
+#match.fs-note .keys{opacity:0;transition:opacity .2s}   /* classe della sezione diversa da .fsmsg (la scritta, opacity 0): prima tutta Play spariva per 3 s entrando a schermo intero (prompt 28 c) */
+html.fs{scrollbar-width:none} html.fs::-webkit-scrollbar{display:none}
+html.fs .head{display:none}
+html.fs .gamehud .top{top:var(--M)}
+html.fs .qr{top:0}   /* Phones a schermo intero: niente menu, il pannello parte dal bordo in alto */
+html.fs .gamehud:has(> .qr:not([hidden]))::before{content:'';position:absolute;inset:0;background:#000}   /* e sotto i pulsanti nero, anche quando scendono (dietro ai pulsanti) */
+html.fs .pctl{transition:transform .5s cubic-bezier(.65,0,.35,1)}
+html.fs #match.fs-idle .pctl{transform:translateY(calc(100% + var(--M) + 2px))}
+@media (max-width:959px){ .fsw{grid-column:3/7} }
+
+/* ---------- crediti ---------- */
+.footbot{position:absolute;z-index:3;background:none;border:0;padding:0}
+.footbot:focus-visible{outline:2px solid #000;outline-offset:2px}
+#credits{padding:calc(var(--GUT)*6) 0 calc(var(--GUT)*16)}
+.cred{font-size:var(--f-menu);line-height:1.35}
+.cred p{margin:0} .cred .lab{margin-bottom:var(--LBL)} .cred a{text-decoration:none}
+@media (max-width:959px){ .cred > div{margin-bottom:var(--GUT)} }
+
+#fps{position:fixed;left:var(--M);bottom:var(--M);z-index:50;background:#000;color:#fff;font-size:12px;padding:4px 6px;font-variant-numeric:tabular-nums;white-space:pre}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
