@@ -131,8 +131,8 @@ export const Game={
     this.from={A:{...this.A},B:{...this.B},balls:this.balls.map(b=>({...b}))}; this.btn() },
   countdown(){ this.state='countdown'; this.btn(); Fx.countdown(3); this.tick=3 },
   kickoff(){ this.state='playing'; this.paused=false; PlayAudio.kick(); this.btn() },
-  goal(team){ const o=team==='A'?'B':'A', own=this.contact[o]>this.contact[team]&&now()-this.contact[o]<4;   // autogol (solo per l'audio): ultimo tocco di chi difende quella porta
-    this.score[team]++; this.seq++; const g={team,t:this.elapsed,n:this.seq,d:this.duration}; this.goals.push(g); Replay.goal(g,this); this.state='goal'; this.btn();
+  goal(team){ const o=team==='A'?'B':'A', own=this.contact[o]>this.contact[team]&&now()-this.contact[o]<4;   // autogol (audio e testo del replay, og come nel poster): ultimo tocco di chi difende quella porta
+    this.score[team]++; this.seq++; const g={team,t:this.elapsed,n:this.seq,d:this.duration,og:own?o:null}; this.goals.push(g); Replay.goal(g,this); this.state='goal'; this.btn();
     PlayAudio.goal(own); Score.dirty=true; Fx.goal(this,team) },
   // fine del tempo: pareggio nel tempo normale → minuto extra; altrimenti (o dopo il minuto extra) il finale di sempre
   timeUp(){ if(!this.extra&&this.score.A===this.score.B) this.startExtra(); else this.end() },

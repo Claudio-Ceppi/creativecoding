@@ -277,10 +277,12 @@ input[type=range]:focus-visible{outline:2px solid var(--orange);outline-offset:3
 #score svg{width:100%;height:100%;overflow:hidden}
 .clock{position:relative;padding:0 0 calc(2*var(--spl,5px));background:#fff;color:#000;display:block;text-align:center;text-box:trim-both cap alphabetic;font-size:calc(var(--f-menu)*var(--ss,1));font-weight:114;font-variant-numeric:tabular-nums;line-height:1}
 /* replay dei gol nel finale (js/replay.js): stesso posto e stessa misura del risultato; barra nera, linea di avanzamento, chi e quando */
-.rph{grid-column:5/9;grid-row:1;justify-self:center;align-self:stretch;width:calc((75% - var(--GUT)/4)*var(--ss,1));display:none;flex-direction:column;background:#fff;color:#000;font-size:var(--f-menu);font-weight:114;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
-.rph span{flex:1;display:flex;align-items:center;justify-content:center}
-.rph #rpTitle{background:#000;color:#fff}
-.rph i{display:block;height:3px}
+/* prompt 26: un solo rettangolo bianco, testo nero su due righe (come la barra del replay del poster, camBar: peso 114, margine sopra/sotto
+   ≈ 1,8 Cap height), righe tagliate a Cap height e Baseline → margini uguali sopra, tra le righe e sotto (space-evenly); stessa altezza
+   del risultato (campo invariato); linea arancio di avanzamento = bordo inferiore (3 px), da sinistra a destra */
+.rph{grid-column:5/9;grid-row:1;justify-self:center;align-self:stretch;width:calc((75% - var(--GUT)/4)*var(--ss,1));display:none;flex-direction:column;align-items:center;justify-content:space-evenly;position:relative;padding-bottom:3px;background:#fff;color:#000;font-size:calc(var(--f-menu)*var(--ss,1));font-weight:114;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+.rph span{display:block;text-box:trim-both cap alphabetic}
+.rph i{position:absolute;left:0;right:0;bottom:0;height:3px}
 .rph u{display:block;height:100%;width:0;background:var(--orange)}
 .gamehud .top.replaying .rph{display:flex}
 .gamehud .top.replaying #score,.gamehud .top.replaying #clock{visibility:hidden}
