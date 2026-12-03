@@ -1,7 +1,8 @@
 /* =====================================================================
    stage3d.js — una sola tela WebGL fissa sopra la pagina.
-   · il robot vero (robot.glb, metri, avanti = +X, su = +Y, sinistra = −Z): mesh unite per materiale,
-     ruote su perni propri (girano davvero), LED colorabili, robot B con il suo AprilTag (ID 7)
+   · i robot veri (assets/nuovi_robot/robot-a.glb e robot-b.glb, metri, avanti = +X, su = +Y, sinistra = −Z): mesh unite
+     per materiale, ruote su perni propri (girano davvero), LED colorabili; ognuno col suo AprilTag (A = ID 6, B = ID 7).
+     Robot B solo in Play; tutti gli altri robot (passaggi, Run, crediti) sono A
    · il campo vero da campo.svg (60 × 60 cm): tappeto, linee, sponde nere con i loghi degli sponsor, porte
    · "passi" di disegno: scene 3D dentro il rettangolo di una sezione (viewport + scissor) e i robot compagni
      in pixel CSS sopra tutta la pagina (camera ortografica)
@@ -70,21 +71,22 @@ export const S3={
 };
 
 /* ---------------- robot ---------------- */
-let TEMPLATE=null, TAGB=null;
+const TEMPLATES={};
 const loader=new GLTFLoader();
-export function loadRobot(urls=['assets/robot.glb','assets/robot.json']){
-  // robot.glb (binario) dove il server lo serve; robot.json = stesso modello in glTF con i dati incorporati (anteprima)
+// un modello per squadra (stessa struttura, cambia solo l'AprilTag); i vecchi assets/robot.glb, robot.json e tagB_H.png non si usano più
+export function loadRobot(urls={A:'assets/nuovi_robot/robot-a.glb',B:'assets/nuovi_robot/robot-b.glb'}){
+  return Promise.all(Object.entries(urls).map(([team,url])=>loadModel(url).then(T=>{ TEMPLATES[team]=T })));
+}
+function loadModel(url){
   return new Promise((res,rej)=>{
-    const tryLoad=i=>loader.load(urls[i],onLoad,undefined,e=>{ if(i+1<urls.length) tryLoad(i+1); else rej(e) });
     const onLoad=gl=>{
       const root=gl.scene; root.updateMatrixWorld(true);
-      const parts={body:new Map(),wl:new Map(),wr:new Map()}, ledG=[]; let tagMat=null;
+      const parts={body:new Map(),wl:new Map(),wr:new Map()}, ledG=[];
       const partOf=o=>{ for(let p=o;p;p=p.parent){ const n=p.name||''; if(/Wheel_left/i.test(n)) return 'wl'; if(/Wheel_right/i.test(n)) return 'wr'; if(/RGB_LEDs/i.test(n)) return 'ledgrp' } return 'body' };
       root.traverse(o=>{ if(!o.isMesh) return;
         let part=partOf(o); const m=o.material;
         for(const k of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap']) if(m[k]){ m[k].anisotropy=S3.aniso; m[k].needsUpdate=true }
         if(part==='ledgrp') part=(m.transparent||m.opacity<1)?'led':'body';
-        if(m.map&&m.map.image&&m.map.image.width===1000) tagMat=m;
         const g=o.geometry.clone(); g.applyMatrix4(o.matrixWorld);
         if(part==='led'){ ledG.push(g); return }
         const M=parts[part]; if(!M.has(m)) M.set(m,[]); M.get(m).push(g) });
@@ -95,7 +97,7 @@ export function loadRobot(urls=['assets/robot.glb','assets/robot.json']){
         if(L.some(g=>g.index)&&L.some(g=>!g.index)) L=L.map(g=>g.index?g.toNonIndexed():g);
         try{ return mergeGeometries(L,false)||null }catch(e){ return null }
       };
-      const T={body:[],wl:[],wr:[],led:[],tagMat,pivots:{}};
+      const T={body:[],wl:[],wr:[],led:[],pivots:{}};
       for(const k of ['body','wl','wr']) for(const [m,list] of parts[k]){
         const g=merge(list); if(g){ T[k].push({g,m}) } else for(const gg of list) T[k].push({g:gg,m}) }
       for(const k of ['wl','wr']){ const b=new THREE.Box3(); for(const {g} of T[k]){ g.computeBoundingBox(); b.union(g.boundingBox) }
@@ -105,20 +107,20 @@ export function loadRobot(urls=['assets/robot.glb','assets/robot.json']){
         for(const g of ledG){ g.computeBoundingBox(); const c=g.boundingBox.getCenter(new THREE.Vector3()).sub(mid); side[c.dot(ax)>0?'L':'R'].push(g) }
         for(const s of ['L','R']) if(side[s].length){ const g=merge(side[s]); if(g) T.led.push({g,side:s}); else for(const gg of side[s]) T.led.push({g:gg,side:s}) } }
       for(const k of ['body','wl','wr']) for(const {m} of T[k]){ m.envMapIntensity=.9 }
-      TEMPLATE=T; res(T);
+      res(T);
     };
-    tryLoad(0);
+    loader.load(url,onLoad,undefined,rej);
   });
-}
-export function loadTagB(url='assets/tagB_H.png'){
-  return new Promise(res=>{ new THREE.TextureLoader().load(url,t=>{ t.flipY=false; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=S3.aniso; TAGB=t; res(t) },undefined,()=>res(null)) });
 }
 
 /* display 5×5 della micro:bit (prompt 21b): nel modello i 25 LED sono solo disegnati nell'immagine della faccia davanti
-   (520 × 420 px, LED a x 172‥348 e y 112‥288, passo 44 px) → 25 LED rossi luminosi appoggiati esattamente sopra.
+   → 25 LED rossi luminosi appoggiati esattamente sopra. Nuovi robot: immagine 1024 × 840 px su 51,8 × 41,8 mm,
+   LED disegnati 15 × 28 px, centri a x 350,5‥673,5 (passo 80,75 px = 4,085 mm) e y 258‥586 (passo 82 px = 4,081 mm),
+   centro della griglia a x 512 (z 0) e y 422 (41,10 mm da terra). Punto acceso e alone nelle stesse proporzioni di prima
+   (punto = 1,2 × il LED disegnato, alone = 1,05 × il passo).
    Misure in metri nel sistema del modello: faccia a x 31,63 mm (normale +X), colonna 0 dal lato del tasto A,
    riga 0 in alto (verso la presa USB). Due InstancedMesh per robot: punto acceso + alone. */
-const MB={x:.03173, y:.040005, dz:.004383, dy:.004379, w:.0012, h:.0022, halo:.0046};
+const MB={x:.03173, y:.0411, dz:.004085, dy:.004081, w:.00092, h:.00171, halo:.0043};
 let MBG=null;
 function mbGeo(){
   if(MBG) return MBG;
@@ -134,11 +136,10 @@ function mbGeo(){
 export class Robot{
   /* root (posizione a terra = centro dell'asse ruote) → yaw (rotazione su Y) → model */
   constructor(team='A',{shadow=false,led,display=false}={}){
-    const T=TEMPLATE; this.team=team; this.R=T.wheelR||.0162; this.track=.07;
+    const T=TEMPLATES[team]||TEMPLATES.A; this.team=team; this.R=T.wheelR||.0162; this.track=.07;
     this.root=new THREE.Group(); this.yaw=new THREE.Group(); this.model=new THREE.Group(); this.root.add(this.yaw); this.yaw.add(this.model);
-    const add=(list,parent)=>{ for(const {g,m} of list){ let mat=m;
-        if(team==='B'&&m===T.tagMat&&TAGB){ mat=m.clone(); mat.map=TAGB; mat.needsUpdate=true }
-        const me=new THREE.Mesh(g,mat); me.castShadow=shadow; me.receiveShadow=false; parent.add(me) } };
+    const add=(list,parent)=>{ for(const {g,m} of list){
+        const me=new THREE.Mesh(g,m); me.castShadow=shadow; me.receiveShadow=false; parent.add(me) } };
     add(T.body,this.model);
     this.wl=new THREE.Group(); this.wl.position.copy(T.pivots.wl); add(T.wl,this.wl); this.model.add(this.wl);
     this.wr=new THREE.Group(); this.wr.position.copy(T.pivots.wr); add(T.wr,this.wr); this.model.add(this.wr);

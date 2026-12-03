@@ -97,7 +97,10 @@ svg{display:block} .sr{position:absolute;width:1px;height:1px;overflow:hidden;cl
 .b-or{background:var(--orange)} .b-wh{background:#fff} .b-gr{background:var(--grid)}
 .bx p{margin:0;text-wrap:pretty}
 .bxA{height:var(--hA);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.bxA span{font-size:calc(var(--hA) * var(--capA,.6) / .7);font-weight:140;line-height:1;text-box:trim-both cap alphabetic}
+.bxA span{font-size:calc(var(--hA) * var(--capA,.6) / .7);font-weight:140;line-height:1;text-box:trim-both cap alphabetic;animation:bxWA 1.6s ease-in-out infinite alternate}
+/* prompt 36: peso che respira (A e ONE CELL 50↔140, per verso: A 1,6 s, ONE CELL 1 s), avanti e indietro senza fine */
+@keyframes bxWA{from{font-weight:50}to{font-weight:140}}
+@keyframes bxWW{from{font-weight:50}to{font-weight:140}}
 .bxT{display:flex;flex-direction:column;justify-content:center}
 .bxT p{font-size:calc(38.2*var(--u));font-weight:100;line-height:calc((var(--hA) - var(--bp)*2 - .7em) / 10);text-box:trim-both cap alphabetic;hyphens:none;-webkit-hyphens:none}
 .bxC{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--GUT)}
@@ -107,7 +110,7 @@ svg{display:block} .sr{position:absolute;width:1px;height:1px;overflow:hidden;cl
 .bxL li{counter-increment:n;display:grid;grid-template-columns:3.2ch 1fr}
 .bxL li::before{content:counter(n) "."}
 .bxW{display:flex;align-items:center;justify-content:center;text-align:center}
-.bxW p{font-size:calc(100*var(--u));font-weight:100;line-height:1.05;hyphens:none;-webkit-hyphens:none}
+.bxW p{font-size:calc(100*var(--u));font-weight:100;line-height:1.05;hyphens:none;-webkit-hyphens:none;animation:bxWW 1s ease-in-out infinite alternate}
 .bxW span{display:block;white-space:nowrap}
 @media (max-width:959px){
   #specimen{--bp:calc(14*var(--u));--hA:calc(300*var(--u));--hS:calc(110*var(--u))}

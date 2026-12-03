@@ -1,7 +1,7 @@
 /* =====================================================================
    main.js — avvio, scorrimento morbido (Lenis), menu, un solo ciclo di animazione, qualità adattiva e contatore fps
    ===================================================================== */
-import { S3, loadRobot, loadTagB, ORANGE_HEX } from './stage3d.js';
+import { S3, loadRobot, ORANGE_HEX } from './stage3d.js';
 import { Comp } from './companion.js';
 import { $, $$, Hero, Wipes, Weight, Glyphs, Foot, RM } from './sections.js';
 import { Match } from './match.js';
@@ -170,7 +170,7 @@ async function boot(){
   Fs.init(); Fs.onLayout=()=>Score.layout();   // schermo intero già al clic (prompt 28): risultato subito alla grandezza giusta
   for(const ev of ['fullscreenchange','webkitfullscreenchange']) document.addEventListener(ev,()=>Score.layout());   // dopo Fs (classe html.fs già messa): risultato subito alla grandezza giusta (prompt 25 b)
   Game.onOver=()=>Fs.exit();              // schermo intero: a fine partita (dopo VICTORY/DRAW e le schede) si esce da soli
-  if(S3.init($('#gl'))){ Comp.init(); try{ await Promise.all([loadRobot(),loadTagB()]) }catch(e){ console.warn('[3D] robot non caricato',e); S3.ok=false; $('#gl').style.display='none' } }
+  if(S3.init($('#gl'))){ Comp.init(); try{ await loadRobot() }catch(e){ console.warn('[3D] robot non caricato',e); S3.ok=false; $('#gl').style.display='none' } }
   // fari del robot 3D dal telefono (prompt 21a): colori, effetti e luminosità come il firmware del robot vero (lights.js)
   Lights.init({ robot:slot=>slot==='A'?Match.robot:Match.robotB, def:()=>ORANGE_HEX,
     cmd:slot=>{ const R=Game[slot], t=performance.now()/1000; return R&&R.remote&&t-R.cmdT<1?firmware(R.remote[0],R.remote[1]):[0,0] } });

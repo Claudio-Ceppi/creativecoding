@@ -9,10 +9,11 @@ const BODY_L=.117;                    // lunghezza del robot (m): da dietro alla
 export const TILT=.38;                // vista di tre quarti: si vede il piano superiore
 /* passaggi di colore — misure dal modello (m; avanti = +X, su = +Y, destra = +Z):
    punte della forcella (MDF fork plate: fino a x 80 mm, z ±29,5 mm, alta ~12 mm) e angoli anteriori del corpo
-   (PCB, LED, sensore a ultrasuoni, micro:bit, piastre, ruote), al centro e ai due lati */
+   (PCB, LED, sensore a ultrasuoni, micro:bit, piastre, ruote, portabatterie), al centro e ai due lati;
+   rimisurati su robot-a.glb (punte della forcella e ruote uguali al modello di prima) */
 const FORK_TIP=[.080,.012,.026];
-const BODY_FRONT=[[.063,0,.026,.031],[.062,.0155,.027,.022],[.0597,.0177,.0484,.025],[.034,.020,.0626,.026],[.0205,.0485,.052,.0288],
-  [.0243,.0317,.0381,.0373],[.0162,0,.0322,.0396],[.0135,.0202,.0485,.0275]].flatMap(([x,y0,y1,z])=>[y0,y1].flatMap(y=>[[x,y,-z],[x,y,0],[x,y,z]]));
+const BODY_FRONT=[[.063,0,.026,.031],[.0631,.0151,.0263,.0216],[.0616,.0237,.0475,.024],[.0362,.020,.0625,.026],[.0193,.0485,.0521,.0285],
+  [.0208,.0317,.0379,.0373],[.0162,0,.0322,.0396],[.0144,.0215,.0498,.027]].flatMap(([x,y0,y1,z])=>[y0,y1].flatMap(y=>[[x,y,-z],[x,y,0],[x,y,z]]));
 const _m=new THREE.Matrix4(), _r=new THREE.Matrix4(), _v=new THREE.Vector3(), _n=new THREE.Vector3();
 export const YAW_R=-.32, YAW_L=-Math.PI+.32;
 export const Comp={
