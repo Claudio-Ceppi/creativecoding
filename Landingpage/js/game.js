@@ -152,7 +152,7 @@ export const Game={
   /* ---------- comandi ---------- */
   input(R){
     const t=R.t, K=this.keys, tm=now(); let c=null;
-    if(this.state==='countdown'||this.state==='goal'||this.state==='extra'||this.state==='reset'||this.state==='finale'||this.state==='over'||this.state==='ended'||this.paused){ R.cl=R.cr=0; R.ai=null; return }   // bot: memoria azzerata a ogni ripresa
+    if(this.state==='countdown'||this.state==='goal'||this.state==='extra'||this.state==='reset'||this.state==='finale'||(this.state==='over'&&this.mode!=='phone')||this.state==='ended'||this.paused){ R.cl=R.cr=0; R.ai=null; return }   // bot: memoria azzerata a ogni ripresa; Phones: a fine partita (over) i robot si guidano dal telefono come prima di Start
     if(this.mode==='phone'&&Remote.connected(t)) c=R.remote&&tm-R.cmdT<1?R.remote:[0,0];
     else if(t==='A'&&this.mode!=='phone'){ c=this.mode==='two'?keySpeeds(K.w,K.s,K.a,K.d):
         (K.w||K.s||K.a||K.d||K.ArrowUp||K.ArrowDown||K.ArrowLeft||K.ArrowRight)?keySpeeds(K.w||K.ArrowUp,K.s||K.ArrowDown,K.a||K.ArrowLeft,K.d||K.ArrowRight):leverSpeeds(this.lever.gas,this.lever.ste) }
