@@ -156,10 +156,10 @@ export const Fx={
   // pareggio a fine tempo: "EXTRA TIME" con la stessa banda e le stesse animazioni di GOOOOOAL (senza riga sotto; il risultato esce e rientra uguale)
   extra(){ const C=CFG.goalCelebration; this.begin('extra',C);
     this.closeAt=C-.55-CFG.stage.dur; this.items=[{w:'EXTRA TIME',s:.3,d:C-.9}]; this.slide={out:.45,inS:this.closeAt}; Stage.open() },
-  countdown(n=3){ this.count=n; const dGo=this.dur('GO!',.95); this.begin('count',n+dGo+.45);
+  countdown(n=3){ this.count=n; const dGo=this.dur('GO!',.95); this.begin('count',n+dGo+.45); this.goAt=n+dGo;   // goAt: banda bianca chiusa del tutto (si chiude in CFG.stage.dur da closeAt)
     this.closeAt=n+dGo-CFG.stage.dur; this.items=[...Array.from({length:n},(_,i)=>({w:String(n-i),s:i,d:1})),{w:'GO!',s:n,d:dGo}];
     this.slide={out:.3,inS:this.closeAt}; Stage.open() },
-  countDone(){ return this.mode!=='count'||now()-this.t0>=this.count },
+  countDone(){ return this.mode!=='count'||now()-this.t0>=this.goAt },   // fischio, tempo e robot partono solo a banda chiusa (prompt 32)
   victory(M,win){ const w=win?['VICTORY!',`PLAYER ${win}`,'WINS!',`${M.score.A} : ${M.score.B}`]:['DRAW!',`${M.score.A} : ${M.score.B}`,'WELL','PLAYED!'];
     let s=.4; const items=w.map(x=>{ const d=this.dur(x,2.5), it={w:x,s,d}; s+=d; return it });
     this.begin('victory',s); this.items=items; Score.hold=null; Score.dirty=true; this.closeAt=s; this.slide={out:.45,inS:Infinity}; Stage.open() },
