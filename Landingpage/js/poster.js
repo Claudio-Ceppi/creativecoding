@@ -11,6 +11,7 @@
    ===================================================================== */
 import { G, GD, clamp, lerp, f2, esc, METRICS } from './font.js';
 import { Replay } from './replay.js';
+import { FIELD } from './stage3d.js';
 
 export const now=()=>performance.now()/1000;
 const ORANGE='#F54128', GRID='#C4C4C4';
@@ -270,11 +271,11 @@ export const Show={
       [['Top speed',v[0]],['Distance',v[2]],['Wall hits',v[1]]].forEach((row,i)=>{ const y=y0+half-(t==='A'?22*Band.K:0)-(2-i)*step; ctext(ctx,row[0],C.x,y,fsz(r)); ctext(ctx,row[1],C.x+C.w,y,fsz(r),W8.base,'R') }) }
     ctx.fillStyle=GRID; ctx.fillRect(C.x-22*Band.K*e,C.y+half,C.w+44*Band.K*e,Math.max(1,1.5*Band.K)) },
   c_trail(ctx,C,e,u){ const M=this.M, s=Math.min(C.w,C.h), x=C.x+(C.w-s)/2, y=C.y+(C.h-s)/2, k=lerp(1,2.6,e)*Band.K, pad=4.5*k; fieldBox(ctx,x,y,s,s);
-    const mx=v=>x+pad+v*(s-2*pad), my=v=>y+pad+v*(s-2*pad), all=[{x:.5,y:.5},...M.trailAll]; let pts=all;
+    const map=trailMap(s,Math.max(1,1.5*Band.K)/2+3.5*k/2), mx=v=>x+v[0], my=v=>y+v[1], all=[{x:.5,y:.5},...M.trailAll].map(map); let pts=all;
     if(u!=null){ const q=clamp((u-.3)/CFG.finale.trailReplay,0,1), f=q*(all.length-1), i=Math.floor(f), a=all[i], b=all[Math.min(i+1,all.length-1)], fr=f-i;
-      pts=all.slice(0,i+1); if(fr>0) pts.push({x:lerp(a.x,b.x,fr),y:lerp(a.y,b.y,fr)}) }
-    if(pts.length>1){ ctx.strokeStyle=ORANGE; ctx.lineWidth=3.5*k; ctx.lineJoin='round'; ctx.lineCap='round'; ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(mx(p.x),my(p.y)):ctx.moveTo(mx(p.x),my(p.y))); ctx.stroke() }
-    const d=pts[pts.length-1]||{x:.5,y:.5}; ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(mx(d.x),my(d.y),4.5*k,0,7); ctx.fill() },
+      pts=all.slice(0,i+1); if(fr>0) pts.push([lerp(a[0],b[0],fr),lerp(a[1],b[1],fr)]) }
+    if(pts.length>1){ ctx.strokeStyle=ORANGE; ctx.lineWidth=3.5*k; ctx.lineJoin='round'; ctx.lineCap='round'; ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(mx(p),my(p)):ctx.moveTo(mx(p),my(p))); ctx.stroke() }
+    const d=pts[pts.length-1]||[s/2,s/2]; ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(mx(d),my(d),4.5*k,0,7); ctx.fill() },
   c_score(ctx,C,e){ const M=this.M, K=Band.K, ks=C.h/376, PL=22*ks; ctx.strokeStyle=GRID; ctx.lineWidth=Math.max(1,1.5*K); ctx.strokeRect(C.x,C.y,C.w,C.h);
     const cx=C.x+C.w/2, fsD=Math.min(244/F.cap,196/F.adv)*ks, base=C.y+C.h/2+fsD*F.cap/2;
     ctext(ctx,String(M.score.A),cx-160*ks,base,fsD,W8.score,'C'); ctext(ctx,':',cx,base,fsD,W8.score,'C'); ctext(ctx,String(M.score.B),cx+160*ks,base,fsD,W8.score,'C');
@@ -286,6 +287,17 @@ const CUT=(293.82-127.16)/(1573.63-127.16);
 function fieldBox(ctx,x,y,w,h){ const LW=Math.max(1,1.5*Band.K); ctx.fillStyle='#fff'; ctx.fillRect(x,y,w,h); ctx.strokeStyle=GRID; ctx.lineWidth=LW; ctx.strokeRect(x,y,w,h); ctx.beginPath();
   for(let j=1;j<4;j++){ ctx.moveTo(x+w*j/4,y); ctx.lineTo(x+w*j/4,y+h); ctx.moveTo(x,y+h*j/4); ctx.lineTo(x+w,y+h*j/4) }
   const a=w*CUT, b=h*CUT; ctx.moveTo(x+a,y); ctx.lineTo(x,y+b); ctx.moveTo(x+w-a,y); ctx.lineTo(x+w,y+b); ctx.moveTo(x,y+h-b); ctx.lineTo(x+a,y+h); ctx.moveTo(x+w,y+h-b); ctx.lineTo(x+w-a,y+h); ctx.stroke() }
+// Ball tracker: il centro della palla arriva al massimo a un raggio dalla sponda (ottagono rientrato di TR_R); quell'ottagono va sull'ottagono
+// rientrato di e px dentro la cornice (e = metà linea grigia + metà tratto arancio), triangolo per triangolo dal centro: palla contro la sponda
+// = tratto che tocca il bordo interno, anche sugli smussi degli angoli. Palla dentro la porta = sul bordo. Restituisce [x,y] in px dal riquadro.
+const TR_R=FIELD.ballR/(FIELD.lineR-FIELD.lineL);
+const octo=(c,r,S)=>[[c,r],[S-c,r],[S-r,c],[S-r,S-c],[S-c,S-r],[c,S-r],[r,S-c],[r,c]];
+function trailMap(s,e){ const A=octo(CUT+TR_R*(Math.SQRT2-1),TR_R,1), B=octo(CUT*s+e*(Math.SQRT2-1),e,s), h=s/2;
+  return p=>{ const px=p.x-.5, py=p.y-.5;
+    for(let i=0;i<8;i++){ const a=A[i], c=A[(i+1)%8], ax=a[0]-.5, ay=a[1]-.5, cx=c[0]-.5, cy=c[1]-.5, D=ax*cy-ay*cx, al=(px*cy-py*cx)/D, be=(ax*py-ay*px)/D;
+      if(al<-1e-9||be<-1e-9) continue; const b=B[i], d=B[(i+1)%8];
+      return [clamp(h+al*(b[0]-h)+be*(d[0]-h),e,s-e),clamp(h+al*(b[1]-h)+be*(d[1]-h),e,s-e)] }
+    return [h,h] } }
 // mappa di calore (come heatURL del poster: 40 × 40, sfocatura binomiale, 1 − e^(−v/τ))
 function heatCanvas(M,who){ const N=40, src=M.heat[who], k=[1,4,6,4,1]; let a=Float32Array.from(src), b=new Float32Array(N*N);
   for(let pass=0;pass<2;pass++){ for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0,w=0;for(let j=-2;j<=2;j++){const xx=x+j;if(xx<0||xx>=N)continue;s+=a[y*N+xx]*k[j+2];w+=k[j+2]}b[y*N+x]=s/w}

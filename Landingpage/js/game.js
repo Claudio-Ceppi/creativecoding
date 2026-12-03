@@ -284,10 +284,13 @@ export const Game={
     return touched },
   ballWalls(b=this.ball){
     for(const w of WSEG){ const rx=b.x-w.x1, rz=b.z-w.z1, t=clamp(rx*w.tx+rz*w.tz,0,w.L), cx=w.x1+w.tx*t, cz=w.z1+w.tz*t, dx=b.x-cx, dz=b.z-cz, d=Math.hypot(dx,dz);
-      if(d<BR&&rx*w.nx+rz*w.nz>-BR){ const nx=d>1e-6?dx/d:w.nx, nz=d>1e-6?dz/d:w.nz; b.x=cx+nx*BR; b.z=cz+nz*BR; const vn=b.vx*nx+b.vz*nz; if(vn<0){ b.vx-=WALL_BOUNCE*vn*nx; b.vz-=WALL_BOUNCE*vn*nz } } }
+      if(d<BR&&rx*w.nx+rz*w.nz>-BR){ const nx=d>1e-6?dx/d:w.nx, nz=d>1e-6?dz/d:w.nz; b.x=cx+nx*BR; b.z=cz+nz*BR; const vn=b.vx*nx+b.vz*nz; if(vn<0){ b.vx-=WALL_BOUNCE*vn*nx; b.vz-=WALL_BOUNCE*vn*nz; this.trailHit(b) } } }
     // contenimento: se il centro è fuori dal perimetro (spinta contro la sponda) torna dentro sul punto più vicino
     if(!inPoly(b.x,b.z)){ let best=null, bd=1e9; for(const w of WSEG){ const rx=b.x-w.x1, rz=b.z-w.z1, t=clamp(rx*w.tx+rz*w.tz,0,w.L), cx=w.x1+w.tx*t, cz=w.z1+w.tz*t, d=Math.hypot(b.x-cx,b.z-cz); if(d<bd){ bd=d; best={w,cx,cz} } }
       if(best){ b.x=best.cx+best.w.nx*BR*1.05; b.z=best.cz+best.w.nz*BR*1.05; const vn=b.vx*best.w.nx+b.vz*best.w.nz; if(vn<0){ b.vx-=WALL_BOUNCE*vn*best.w.nx; b.vz-=WALL_BOUNCE*vn*best.w.nz } } } },
+  // Ball tracker: punto esatto del rimbalzo sulla sponda (i campioni ogni 0,1 s da soli tagliavano l'angolo del rimbalzo)
+  trailHit(b){ if(b!==this.ball||!b.on||this.state!=='playing'||this.paused) return; const p={x:clamp(fx(b.x),0,1),y:clamp(fy(b.z),0,1)}, l=this.trailAll[this.trailAll.length-1];
+    if(!l||Math.hypot(p.x-l.x,p.y-l.y)>.001) this.trailAll.push(p) },
   // sotto-passi: almeno 6; con fps bassi di più, così in un sotto-passo la palla non va mai oltre metà del suo raggio (non attraversa rebbi e sponde)
   // pallina–pallina (minuto extra): urto tra due sfere uguali, si separano a metà ciascuna
   ballBalls(BS){ for(let i=0;i<BS.length;i++) for(let j=i+1;j<BS.length;j++){ const p=BS[i], q=BS[j]; let nx=q.x-p.x, nz=q.z-p.z; const d=Math.hypot(nx,nz);
