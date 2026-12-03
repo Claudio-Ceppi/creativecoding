@@ -113,7 +113,8 @@ export const Game={
     document.getElementById('match').classList.toggle('playing',s==='playing'&&!this.paused);
     // Phones: i due QR grandi e centrati solo prima di cominciare (e a fine partita); durante il gioco spariscono
     // prima di cominciare, con i due telefoni collegati da QR_HIDE s (qrOff), si vede il campo e si provano i robot
-    document.getElementById('qrPanel').hidden=!(this.mode==='phone'&&((s==='ready'&&!this.qrOff)||s==='over')) },
+    // anche a fine partita (over) i QR tornano solo se un telefono non è collegato
+    document.getElementById('qrPanel').hidden=!(this.mode==='phone'&&(s==='ready'||s==='over')&&!this.qrOff) },
   startBtn(){ if(this.state==='off') return; Snd.init();
     if(this.state==='ready') this.glide();
     else if(this.state==='playing'){ this.paused=!this.paused; this.btn() }
