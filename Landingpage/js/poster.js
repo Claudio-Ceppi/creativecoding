@@ -152,10 +152,11 @@ export const Fx={
     return Math.max(base,t.tA+.05+(t.outDur+t.stOut*(Math.min(g.n,Math.ceil(g.I.w/g.cw)+1)-1))+g.scroll/(CFG.stage.scrollV*Band.K)) },
   begin(mode,dur){ if(Score.hold){ Score.hold=null; Score.dirty=true } this.mode=mode; this.t0=now(); this.until=this.t0+dur; this.closeAt=Infinity; this.closed=false; this.sub=null },
   stop(){ this.mode=null; this.items=null; this.sub=null; if(Score.hold){ Score.hold=null; Score.dirty=true } Score.sx=0 },
-  goal(M,team,from){ const C=CFG.goalCelebration; this.begin('goal',C);
+  // prompt 28c: autogol (g.og, lo stesso del replay) → "AUTOGOOOOOAL" al posto di "GOOOOOAL" (prompt 28c bis), stessa animazione; più lunga → il nastro scorre di più nello stesso tempo
+  goal(M,team,from){ const C=CFG.goalCelebration; this.begin('goal',C); let own=false;
     if(M){ Score.hold={A:M.score.A-(team==='A'?1:0),B:M.score.B-(team==='B'?1:0),seq:M.seq-1}; Score.dirty=true;
-      const g=M.goals[M.goals.length-1]; this.sub=g?`PLAYER ${team} · ${clockAt(g.t,g.d||M.duration)}`:null }
-    this.closeAt=C-.55-CFG.stage.dur; this.items=[{w:'GOOOOOAL',s:.3,d:C-.9}]; this.slide={out:.45,inS:this.closeAt}; Stage.open(from) },
+      const g=M.goals[M.goals.length-1]; own=!!(g&&g.og); this.sub=g?`PLAYER ${team} · ${clockAt(g.t,g.d||M.duration)}`:null }
+    this.closeAt=C-.55-CFG.stage.dur; this.items=[{w:own?'AUTOGOOOOOAL':'GOOOOOAL',s:.3,d:C-.9}]; this.slide={out:.45,inS:this.closeAt}; Stage.open(from) },
   // pareggio a fine tempo: "EXTRA TIME" con la stessa banda e le stesse animazioni di GOOOOOAL (senza riga sotto; il risultato esce e rientra uguale)
   extra(){ const C=CFG.goalCelebration; this.begin('extra',C);
     this.closeAt=C-.55-CFG.stage.dur; this.items=[{w:'EXTRA TIME',s:.3,d:C-.9}]; this.slide={out:.45,inS:this.closeAt}; Stage.open() },
@@ -219,7 +220,7 @@ export const Fx={
 function ctextIn(ctx,str,x,y,size){ ctext(ctx,str,x,y,size,W8.base,'C') }
 
 /* =====================================================================
-   FINALE: schede (Show del poster). M = la partita (game.js) con poss, buckets, heat, top/dist/wall, trailAll, goals
+   FINALE: schede (Show del poster). M = la partita (game.js) con poss, buckets, heat, avg/dist/wall, trailAll, goals
    ===================================================================== */
 export const Show={
   phase:null, i:-1, next:0, t0:0, prep:null, M:null, onDone:null,
@@ -270,8 +271,8 @@ export const Show={
       const ik=ink(t,W8.letters,100), kk=(s/2)/((ik.top-ik.bottom)||70); ctext(ctx,t,bx+s/2,y+s/2+(ik.top*kk)/2,100*kk,W8.letters,'C') } },
   c_run(ctx,C,e){ const M=this.M, K=Band.K, k=lerp(1,5,e)*K*.55, half=C.h/2, ch=CH.label*k, cH=capOf(ch), r=CH.run*k*1.4, step=18*k*1.3;
     for(const [t,y0] of [['A',C.y],['B',C.y+half]]){ ctext(ctx,t,C.x,y0+(t==='A'?0:22*Band.K)+cH,fsz(ch));
-      const v=[Math.round(M.top[t]||0)+'cm/s',String(M.wall[t]||0),Math.round(M.dist[t]||0)+'cm'];
-      [['Top speed',v[0]],['Distance',v[2]],['Wall hits',v[1]]].forEach((row,i)=>{ const y=y0+half-(t==='A'?22*Band.K:0)-(2-i)*step; ctext(ctx,row[0],C.x,y,fsz(r)); ctext(ctx,row[1],C.x+C.w,y,fsz(r),W8.base,'R') }) }
+      const v=[Math.round(M.avg[t]||0)+'cm/s',String(M.wall[t]||0),Math.round(M.dist[t]||0)+'cm'];
+      [['Avg speed',v[0]],['Distance',v[2]],['Wall hits',v[1]]].forEach((row,i)=>{ const y=y0+half-(t==='A'?22*Band.K:0)-(2-i)*step; ctext(ctx,row[0],C.x,y,fsz(r)); ctext(ctx,row[1],C.x+C.w,y,fsz(r),W8.base,'R') }) }
     ctx.fillStyle=GRID; ctx.fillRect(C.x-22*Band.K*e,C.y+half,C.w+44*Band.K*e,Math.max(1,1.5*Band.K)) },
   c_trail(ctx,C,e,u){ const M=this.M, s=Math.min(C.w,C.h), x=C.x+(C.w-s)/2, y=C.y+(C.h-s)/2, k=lerp(1,2.6,e)*Band.K, pad=4.5*k; fieldBox(ctx,x,y,s,s);
     const map=trailMap(s,Math.max(1,1.5*Band.K)/2+3.5*k/2), mx=v=>x+v[0], my=v=>y+v[1], all=[{x:.5,y:.5},...M.trailAll].map(map); let pts=all;

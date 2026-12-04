@@ -53,7 +53,9 @@ export const Fs={
   // entrando a schermo intero: pulsanti già giù, di colpo (senza la discesa); tornano col mouse o un tocco
   // prompt 27 b: con le leve sullo schermo (telefono, Keyboard) i comandi restano sempre su, altrimenti le leve sparirebbero mentre si gioca
   levers(){ const t=d.getElementById('touchpad'); return !!t&&!t.hidden },
-  hideNow(){ if(this.levers()) return; const p=this.sec.querySelector('.pctl'); if(p) p.style.transition='none'; this.sec.classList.add('fs-idle'); if(p){ void p.offsetWidth; p.style.transition='' } },
+  // prompt 28b: anche il cursore disegnato (#cur) sparisce di colpo con loro
+  hideNow(){ if(this.levers()) return; const el=[this.sec.querySelector('.pctl'),d.getElementById('cur')].filter(Boolean);
+    for(const e of el) e.style.transition='none'; this.sec.classList.add('fs-idle'); for(const e of el){ void getComputedStyle(e).opacity; e.style.transition='' } },
   // pulsanti su; dopo FS_IDLE s senza movimenti del mouse scendono fuori dallo schermo
   wake(){ this.sec.classList.remove('fs-idle'); clearTimeout(this.idleT); this.idleT=setTimeout(()=>{ if(this.on&&!this.levers()) this.sec.classList.add('fs-idle') },FS_IDLE*1000) },
 };

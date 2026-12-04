@@ -83,7 +83,7 @@ export const Game={
   place(){ for(const t of ['A','B']){ Object.assign(this[t],KICK[t],{vl:0,vr:0,prev:null,ai:null}) }
     this.balls.forEach((b,i)=>Object.assign(b,BALLS0[i],{vx:0,vz:0,lift:0,on:i===0||this.extra})) },
   resetStats(){ this.poss={A:0,B:0}; this.buckets=Array.from({length:NB},()=>({A:0,B:0,N:0})); this.heat={A:new Float32Array(1600),B:new Float32Array(1600)};
-    this.top={A:0,B:0}; this.dist={A:0,B:0}; this.wall={A:0,B:0}; this.trailAll=[]; this.trailT=0; this.holder=null; this.contact={A:-9,B:-9} },
+    this.avg={A:0,B:0}; this.playT=0; this.dist={A:0,B:0}; this.wall={A:0,B:0}; this.trailAll=[]; this.trailT=0; this.holder=null; this.contact={A:-9,B:-9} },
 
   /* ---------- interfaccia ---------- */
   ui(){
@@ -399,8 +399,9 @@ export const Game={
   stats(dt){ const T=now(), b=this.ball, el=this.elapsed;
     let h=null; for(const t of ['A','B']) if(T-this.contact[t]<RULE.possHold) h=h&&this.contact[h]>this.contact[t]?h:t; this.holder=h;
     const nb=this.buckets.length; if(h) this.poss[h]+=dt; const bi=Math.min(nb-1,Math.floor(el/this.duration*nb)); this.buckets[bi][h||'N']+=dt;
+    this.playT+=dt;   // tempo di gioco effettivo: stats() gira solo col cronometro che corre (minuto extra compreso)
     for(const t of ['A','B']){ const R=this[t], gx=clamp(Math.floor(fx(R.x)*40),0,39), gy=clamp(Math.floor(fy(R.z)*40),0,39); this.heat[t][gy*40+gx]+=dt;
-      const sp=Math.abs((R.vl+R.vr)/2)*100; if(sp>this.top[t]) this.top[t]=sp; this.dist[t]+=Math.abs((R.vl+R.vr)/2)*dt*100 }
+      this.dist[t]+=Math.abs((R.vl+R.vr)/2)*dt*100; this.avg[t]=this.playT>=1?this.dist[t]/this.playT:0 }   // Avg speed (prompt 28d): distanza ÷ tempo di gioco, fermi compresi
     this.trailT+=dt; if(this.trailT>=.1&&b.on){ this.trailT=0; this.trailAll.push({x:clamp(fx(b.x),0,1),y:clamp(fy(b.z),0,1)}) } },
 
   /* ---------- passo ---------- */

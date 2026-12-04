@@ -82,10 +82,10 @@ export const Online={
   state(){ const G=this.G; return {st:G.state,sc:{...G.score},goals:G.goals,seq:G.seq,x:G.extra?1:0,dur:G.duration,tot:{...G.total},p:G.paused?1:0,e:r3(G.elapsed)} },
   // statistiche per le schede del finale (le calcola solo il padrone)
   stats(){ const G=this.G, f=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,r3(v)]));
-    return {poss:f(G.poss),buckets:G.buckets.map(f),heat:{A:Array.from(G.heat.A,r2),B:Array.from(G.heat.B,r2)},top:f(G.top),dist:f(G.dist),wall:{...G.wall},
+    return {poss:f(G.poss),buckets:G.buckets.map(f),heat:{A:Array.from(G.heat.A,r2),B:Array.from(G.heat.B,r2)},avg:f(G.avg),dist:f(G.dist),wall:{...G.wall},
       trail:G.trailAll.flatMap(p=>[r4(p.x),r4(p.y)])} },
   unstats(d){ const tr=[]; for(let i=0;i+1<d.trail.length;i+=2) tr.push({x:d.trail[i],y:d.trail[i+1]});
-    return {poss:d.poss,buckets:d.buckets,heat:{A:Float32Array.from(d.heat.A),B:Float32Array.from(d.heat.B)},top:d.top,dist:d.dist,wall:d.wall,trailAll:tr} },
+    return {poss:d.poss,buckets:d.buckets,heat:{A:Float32Array.from(d.heat.A),B:Float32Array.from(d.heat.B)},avg:d.avg,dist:d.dist,wall:d.wall,trailAll:tr} },
 
   // prompt 27b: posizioni inviate subito (pausa automatica: anche con la pagina del padrone nascosta, quando i fotogrammi si fermano)
   flush(){ if(this.role!=='host') return; this.sendT=-99; this.update() },

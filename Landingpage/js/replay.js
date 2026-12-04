@@ -52,8 +52,8 @@ export const Replay={
   },
   go(i){
     this.i=i; this.k=0; this.t0=now();
-    // prompt 26: "Goal · Player A" / "Own goal · Player B" come nel poster (autogol = chi l'ha toccata per ultimo, g.og)
-    const G=this.list[i].goals, seen=new Set(), who=G.map(g=>g.og?`Own goal · Player ${g.og}`:`Goal · Player ${g.team}`).filter(w=>!seen.has(w)&&seen.add(w)).join(' / ');
+    // prompt 26: "Goal · Player A" / autogol "Autogoal · Player B" (prompt 28c ter; nella banda AUTOGOOOOOAL, nel poster "Own goal") (autogol = chi l'ha toccata per ultimo, g.og)
+    const G=this.list[i].goals, seen=new Set(), who=G.map(g=>g.og?`Autogoal · Player ${g.og}`:`Goal · Player ${g.team}`).filter(w=>!seen.has(w)&&seen.add(w)).join(' / ');
     $('#rpTitle').textContent=`Replay ${pad(i+1)}/${pad(this.list.length)}`;
     $('#rpSub').textContent=`${who} · ${clockAt(G[0].t,G[0].d||this.M.duration)}`;
     $('#rpLine').style.width='0';
