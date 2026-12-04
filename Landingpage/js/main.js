@@ -182,11 +182,12 @@ async function boot(){
   // link d'invito di una partita online (prompt 38): …/?online=<stanza>&b=<broker>#match → questa pagina entra nella stanza
   { const q=new URLSearchParams(location.search), room=(q.get('online')||'').replace(/[^a-z0-9]/gi,'').slice(0,12); if(room) Game.join(room,+q.get('b')||0) }
   html.classList.add('ready');
-  let last=performance.now();
+  let last=performance.now(), snapWas=false;
   const loop=t=>{
     const raw=Math.max(0,(t-last)/1000), dt=Math.min(.05,raw); last=t;
     if(lenis) lenis.raf(t);
     Snap.update(dt);                                   // aggancio di Play: dopo Lenis, prima di ogni lettura della pagina
+    if(snapWas&&!Snap.on) Game.autoPause(); snapWas=Snap.on;   // prompt 27b: uscita dall'inquadratura agganciata della partita → pausa
     headMeasure(); Cursor.update(); Wipes.update(dt); header(); Hero.update(dt); Foot.update(dt); Match.update(dt); Lights.update(); Display.update();
     sounds(dt);
     if(S3.ok){ quality.sync(); S3.begin(); Match.render(); Comp.render(); S3.end() }

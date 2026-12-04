@@ -7,7 +7,7 @@
    · Padrone → ospite ("down"): "S|{…}" posizioni ~20 volte al secondo, "E|{n,t,d}" eventi (3‑2‑1, gol, fine…).
      L'ospite mostra tutto con ONLINE.delay s di ritardo, interpolando, e fa partire ogni evento quando la sua
      immagine arriva a quel momento (banda del gol e palla in porta insieme).
-   · Ospite → padrone ("up"): "K|l,r" tastiera/leve dell'ospite (robot B), "C|btn" (Start/Pause/Skip/Play again),
+   · Ospite → padrone ("up"): "K|l,r" tastiera/leve dell'ospite (robot B), "C|btn" (Start/Pause/Skip/Play again), "C|restart" e "C|pause" (Restart, pausa automatica: prompt 27b),
      "C|hello" (chiede lo stato della partita), "H" (ci sono, ogni ONLINE.hb s).
    · Keys / Phones (prompt 27): lo decide il padrone per tutti e due ("v" nelle posizioni; l'ospite chiede con "C|via:keys|phone").
      Keys: il padrone guida A con la tastiera, l'ospite B. Phones: ognuno col suo telefono (un QR: A il padrone, B l'ospite), tastiere ferme.
@@ -64,7 +64,7 @@ export const Online={
   recv(sub,s){
     if(this.role==='host'&&sub==='game/up'){ const ty=s[0], d=s.slice(2); this.peerT=now();
       if(ty==='K'){ const [l,r]=d.split(',').map(Number); if(!isFinite(l)||!isFinite(r)) return; const B=this.G.B; B.key=[l,r]; B.keyT=now(); if(l||r) this.setCtl('B','k') }
-      else if(ty==='C'){ if(d==='hello') this.event('sync',this.state()); else if(d==='btn') this.G.startBtn(); else if(d.startsWith('via:')) this.G.setVia(d.slice(4),true) }   // prompt 27: Keys/Phones chiesto dall'ospite
+      else if(ty==='C'){ if(d==='hello') this.event('sync',this.state()); else if(d==='btn') this.G.startBtn(); else if(d==='restart') this.G.restart(true); else if(d==='pause') this.G.pause(); else if(d.startsWith('via:')) this.G.setVia(d.slice(4),true) }   // prompt 27: Keys/Phones chiesto dall'ospite
       if(!this.peerOn){ this.peerOn=true; this.ui() } return }
     if(this.role==='guest'&&sub==='game/down'){ let m; try{ m=JSON.parse(s.slice(2)) }catch(e){ return }
       const T=now(); this.peerT=T; if(!this.peerOn||this.left){ this.peerOn=true; this.left=false; this.ui() }
@@ -86,6 +86,9 @@ export const Online={
       trail:G.trailAll.flatMap(p=>[r4(p.x),r4(p.y)])} },
   unstats(d){ const tr=[]; for(let i=0;i+1<d.trail.length;i+=2) tr.push({x:d.trail[i],y:d.trail[i+1]});
     return {poss:d.poss,buckets:d.buckets,heat:{A:Float32Array.from(d.heat.A),B:Float32Array.from(d.heat.B)},top:d.top,dist:d.dist,wall:d.wall,trailAll:tr} },
+
+  // prompt 27b: posizioni inviate subito (pausa automatica: anche con la pagina del padrone nascosta, quando i fotogrammi si fermano)
+  flush(){ if(this.role!=='host') return; this.sendT=-99; this.update() },
 
   /* ---------- ogni fotogramma (da Game.update) ---------- */
   update(){ const T=now(), G=this.G;

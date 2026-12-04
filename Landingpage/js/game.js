@@ -91,31 +91,50 @@ export const Game={
     document.querySelectorAll('#match [data-via]').forEach(b=>b.addEventListener('click',()=>this.setVia(b.dataset.via)));
     document.querySelectorAll('#match [data-view]').forEach(b=>b.addEventListener('click',()=>this.setView(b.dataset.view)));
     document.getElementById('startBtn').addEventListener('click',()=>this.startBtn());
+    document.getElementById('restartBtn').addEventListener('click',()=>this.restart());
     addEventListener('keydown',e=>{ if(!this.focus()) return; const k=e.key.length===1?e.key.toLowerCase():e.key;
       if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k)) e.preventDefault();
       if(e.repeat) return; this.keys[k]=true; if(k===' ') this.startBtn(); else if(k==='v') this.setView(this.view==='tv'?'top':'tv') });
     addEventListener('keyup',e=>{ const k=e.key.length===1?e.key.toLowerCase():e.key; this.keys[k]=false });
-    addEventListener('blur',()=>{ this.keys={} });
-    // leve sullo schermo (prompt 27 b): leva visibile che parte dal centro del binario; spostamento dal punto toccato (niente salti), fino in fondo = ±1
-    const bind=(el,L,key,axis)=>{ let id=null, o=0; const k=el.querySelector('i');
-      const set=e=>{ const r=el.getBoundingClientRect(), span=Math.max(1,((axis==='y'?r.height:r.width)-k.offsetWidth)/2);
-        const v=axis==='y'?clamp((o-e.clientY)/span,-1,1):clamp((e.clientX-o)/span,-1,1); L[key]=v;
-        k.style.transform=axis==='y'?`translateY(${-v*span}px)`:`translateX(${v*span}px)` };
-      el.addEventListener('pointerdown',e=>{ e.preventDefault(); id=e.pointerId; el.setPointerCapture(id); o=axis==='y'?e.clientY:e.clientX; el.classList.add('on'); set(e) });
+    addEventListener('blur',()=>{ this.keys={}; this.autoPause() });   // prompt 27b: finestra in secondo piano → pausa
+    document.addEventListener('visibilitychange',()=>{ if(document.hidden) this.autoPause() });   // altra scheda → pausa
+    // leve sullo schermo (prompt 27c: come le levette di controller.html, makeStick): il pallino va dove sta il dito rispetto al centro della pillola,
+    // fino in fondo = ±1 (corsa = (lunghezza − spessore)/2), torna al centro lasciando; un dito per leva → le due leve insieme con due dita
+    const bind=(el,L,key,axis)=>{ let id=null; const t=el.querySelector('.trk'), k=t.querySelector('i'), travel=()=>Math.abs(t.clientHeight-t.clientWidth)/2;
+      const draw=()=>{ const d=L[key]*travel(); k.style.transform=axis==='y'?`translate(-50%, calc(-50% + ${-d}px))`:`translate(calc(-50% + ${d}px), -50%)` };
+      const set=e=>{ const r=t.getBoundingClientRect(), tr=Math.max(1,travel()), v=axis==='y'?-(e.clientY-(r.top+r.height/2))/tr:(e.clientX-(r.left+r.width/2))/tr; L[key]=clamp(v,-1,1); draw() };
+      el.addEventListener('pointerdown',e=>{ if(id!==null) return; e.preventDefault(); id=e.pointerId; try{ el.setPointerCapture(id) }catch(_){} k.classList.add('drag'); set(e) });
       el.addEventListener('pointermove',e=>{ if(e.pointerId===id) set(e) });
-      const end=e=>{ if(e.pointerId!==id) return; id=null; L[key]=0; k.style.transform=''; el.classList.remove('on') };
+      const end=e=>{ if(e.pointerId!==id) return; id=null; L[key]=0; k.classList.remove('drag'); draw() };
       el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end); el.addEventListener('lostpointercapture',end) };
     document.querySelectorAll('#touchpad .lvset').forEach(g=>{ const L=this.levers[g.dataset.t]; bind(g.querySelector('.gas'),L,'gas','y'); bind(g.querySelector('.ste'),L,'ste','x') });
     this.view=innerWidth<960?'top':'tv'; this.setView(this.view);
   },
   focus(){ return this.state!=='off'&&this.visible },
+  // prompt 27b: partita in corso = da Start (robot che tornano al loro posto, 3‑2‑1) al fischio finale; modi e Keyboard/Controller bloccati, Restart attivo
+  inMatch(){ return ['reset','countdown','playing','goal','extra'].includes(this.state) },
+  // Restart: si torna all'inizio, come prima di Start (0 : 0, tempo, statistiche, robot e palla al loro posto, pulsanti di nuovo liberi); si riparte con Start.
+  // Online: l'ospite lo chiede al padrone, che lo manda all'ospite ('new' + 'sync' con lo stato "ready")
+  restart(net){ if(!this.inMatch()) return; Snd.init();
+    if(this.net==='guest'&&!net){ Online.pub('up','C|restart'); return }
+    this.cheerOff(); this.fresh(); this.state='ready'; this.place(); this.sync();
+    if(this.net){ Online.event('new'); Online.event('sync',Online.state()) } },
+  cheerOff(){ PlayAudio.fade(['gol','festa','coro','eccitazione','occasione','buu'],.5); PlayAudio.chantAt=0 },   // tifosi del gol in corso: sfumano
+  // pausa automatica (prompt 27b): uscendo dall'inquadratura agganciata, cambiando scheda o con la finestra in secondo piano. Riprende solo con Resume.
+  // Durante 3‑2‑1 / GOOOOOAL / EXTRA TIME la pausa resta in attesa (hold) e la partita parte già in pausa. Online: l'ospite la chiede al padrone
+  autoPause(){ if(!this.inMatch()) return;
+    if(this.net==='guest'){ Online.pub('up','C|pause'); return }
+    this.pause() },
+  pause(){ if(!this.inMatch()) return; if(this.state==='playing'){ if(!this.paused){ this.paused=true; this.btn() } } else this.hold=true;
+    if(this.net==='host') Online.flush() },   // subito all'ospite, anche con questa pagina nascosta (niente fotogrammi)
   setMode(m){
+    if(this.inMatch()) return;
     if(m!=='online'&&this.net){ const g=this.net==='guest'; Online.stop(); this.net=null; if(g){ Remote.close(); this.fresh(); if(this.state!=='off') this.enter() } }   // ospite che esce: partita sua, da capo (e stanza sua)
     if(m==='online'&&!this.net){ this.net='host'; Online.host() }
     this.mode=m; document.querySelectorAll('#match [data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
     this.room(); this.phones() },
   // Keys / Phones (prompt 27). Online: decide chi ha creato la stanza e vale per tutti e due; l'ospite chiede, il padrone cambia e lo manda nelle posizioni
-  setVia(v,net){ if(this.net==='guest'&&!net){ Online.pub('up','C|via:'+v); return }
+  setVia(v,net){ if(this.inMatch()&&!(net&&this.net==='guest')) return; if(this.net==='guest'&&!net){ Online.pub('up','C|via:'+v); return }
     this.via=v==='phone'?'phone':'keys'; document.querySelectorAll('#match [data-via]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.via===this.via));
     this.room(); this.phones() },
   // stanza dei telefoni: aperta con Phones; con Keys chiusa (i telefoni non comandano più), tranne in Online dove serve alla partita
@@ -135,6 +154,7 @@ export const Game={
     const k=document.getElementById('keys'); if(k) k.innerHTML=this.via==='phone'?'':this.mode==='two'?'A  W A S D   ·   B  '+AR:ph?'':'W A S D  /  '+AR;
     this.btn() },
   btn(){ const s=this.state, b=document.getElementById('startTxt');
+    const lock=this.inMatch(); document.querySelectorAll('#match [data-mode],#match [data-via]').forEach(e=>{ e.disabled=lock }); document.getElementById('restartBtn').disabled=!lock;   // prompt 27b
     b.textContent=s==='over'?'Play again':s==='playing'?(this.paused?'Resume':'Pause'):s==='ready'?'Start':s==='ended'||s==='finale'?'Skip':'…';
     document.getElementById('match').classList.toggle('playing',s==='playing'&&!this.paused);
     // Phones: i due QR grandi e centrati solo prima di cominciare (e a fine partita); durante il gioco spariscono
@@ -149,17 +169,17 @@ export const Game={
     else if(this.state==='finale'||this.state==='ended'){ Show.skip(); this.net&&Online.event('skip') }
     else if(this.state==='over') this.newMatch() },
   // pronto a giocare (chiamato da match.js alla fine della trasformazione del campo)
-  enter(){ this.state='ready'; this.place(); Replay.cut(); this.sync(); Online.hello() },   // ospite: chiede subito com'è la partita
+  enter(){ this.state='ready'; this.hold=false; this.place(); Replay.cut(); this.sync(); Online.hello() },   // ospite: chiede subito com'è la partita
   leave(){ this.state='off'; Fx.stop(); Show.stop(); Stage.hide(); this.sync() },
   newMatch(){ this.fresh(); this.net&&Online.event('new'); this.glide() },
-  fresh(){ Show.stop(); Replay.clear(); Fx.stop(); Stage.hide(); this.score={A:0,B:0}; this.goals=[]; this.seq=0; this.elapsed=0; this.paused=false;
+  fresh(){ Show.stop(); Replay.clear(); Fx.stop(); Stage.hide(); this.score={A:0,B:0}; this.goals=[]; this.seq=0; this.elapsed=0; this.paused=false; this.hold=false;
     this.extra=false; this.duration=RULE.duration; for(let i=1;i<this.balls.length;i++) this.balls[i].on=false; this.ball.on=true; this.resetStats(); Score.dirty=true },
   // robot e palline tornano da soli al loro posto; nel minuto extra le due palline in più compaiono al loro posto con un saltello
   glide(){ this.state='reset'; this.resetT=now();
     this.balls.forEach((b,i)=>{ if((i===0||this.extra)&&!b.on){ Object.assign(b,BALLS0[i],{vx:0,vz:0}); b.on=true } });
     this.from={A:{...this.A},B:{...this.B},balls:this.balls.map(b=>({...b}))}; this.btn(); this.net&&Online.event('glide') },
   countdown(){ this.state='countdown'; this.btn(); Fx.countdown(3); this.tick=3; this.net==='host'&&Online.event('count') },
-  kickoff(){ this.state='playing'; this.paused=false; PlayAudio.kick(); this.btn(); this.net==='host'&&Online.event('kick') },
+  kickoff(){ this.state='playing'; this.paused=!!this.hold; this.hold=false; PlayAudio.kick(); this.btn(); this.net==='host'&&Online.event('kick') },
   goal(team){ const o=team==='A'?'B':'A', own=this.contact[o]>this.contact[team]&&now()-this.contact[o]<4;   // autogol (audio e testo del replay, og come nel poster): ultimo tocco di chi difende quella porta
     this.score[team]++; this.seq++; const g={team,t:this.elapsed,n:this.seq,d:this.duration,og:own?o:null}; this.goals.push(g); Replay.goal(g,this); this.state='goal'; this.btn();
     PlayAudio.goal(own); Score.dirty=true; Fx.goal(this,team); this.net&&Online.event('goal',{g,sc:{...this.score}}) },
@@ -185,7 +205,7 @@ export const Game={
       case 'sync': if(this.state==='off') return; Fx.stop(); Show.stop(); Stage.hide();
         Object.assign(this,{score:{...d.sc},goals:d.goals,seq:d.seq,extra:!!d.x,duration:d.dur,total:{...d.tot},paused:!!d.p,elapsed:d.e});
         this.state=d.st==='ended'||d.st==='finale'?'over':d.st==='off'?'ready':d.st; Score.dirty=true; this.btn(); break;
-      case 'new': this.fresh(); break;
+      case 'new': if(this.inMatch()) this.cheerOff(); this.fresh(); break;
       case 'glide': this.state='reset'; this.btn(); break;
       case 'count': this.countdown(); break;
       case 'kick': this.kickoff(); break;

@@ -90,7 +90,10 @@ export const Score={
   frame(){ const c=document.getElementById('clock'); if(!this.fr||!this.W) return; const s=this.el.getBoundingClientRect(), k=c&&c.offsetParent?c.getBoundingClientRect():null;
     const ks=this.H/376, PL=22*ks, LW=Math.max(1,1.5*ks), x0=PL, y0=PL, x1=this.W-PL, y1=this.H-PL; let d;
     // rettangolo del risultato chiuso (linea in basso continua sotto i numeri) + box del tempo appeso sotto
-    if(k&&k.height){ const tl=k.left-s.left+PL, tr=k.right-s.left-PL, tb=k.bottom-s.top-PL; d=`M${f2(x0)} ${f2(y0)}H${f2(x1)}V${f2(y1)}H${f2(x0)}ZM${f2(tl)} ${f2(y1)}V${f2(tb)}H${f2(tr)}V${f2(y1)}`; this.fr.style.height=(k.bottom-s.top)+'px' }
+    // telefono (prompt 27c): un solo contorno, senza il tratto che chiude la bocca del box del tempo (lì i lati del box coincidono con le linee di "0:0")
+    if(k&&k.height){ const tl=k.left-s.left+PL, tr=k.right-s.left-PL, tb=k.bottom-s.top-PL;
+      d=matchMedia('(max-width:959px)').matches?`M${f2(x0)} ${f2(y0)}H${f2(x1)}V${f2(y1)}H${f2(tr)}V${f2(tb)}H${f2(tl)}V${f2(y1)}H${f2(x0)}Z`
+        :`M${f2(x0)} ${f2(y0)}H${f2(x1)}V${f2(y1)}H${f2(x0)}ZM${f2(tl)} ${f2(y1)}V${f2(tb)}H${f2(tr)}V${f2(y1)}`; this.fr.style.height=(k.bottom-s.top)+'px' }
     else { d=`M${f2(x0)} ${f2(y0)}H${f2(x1)}V${f2(y1)}H${f2(x0)}Z`; this.fr.style.height=this.H+'px' }
     this.fr.setAttribute('viewBox',`0 0 ${f2(this.W)} ${f2(parseFloat(this.fr.style.height))}`); const p=this.fr.firstChild; p.setAttribute('d',d); p.setAttribute('stroke',GRID); p.setAttribute('stroke-width',f2(LW)); p.setAttribute('stroke-linejoin','miter') },
   // prompt 25: risultato un po' più grande (--ss) nello spazio liberato dal box del tempo più basso: risultato + tempo alti
