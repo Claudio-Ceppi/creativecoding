@@ -8,7 +8,7 @@
       con le sponde e i loghi, lo stadio sprofonda nel buio, arriva il robot B → si gioca (game.js)
    Lo scorrimento della pagina è bloccato solo durante 1–3 (sempre con Skip ed Esc).
    ===================================================================== */
-import { THREE, S3, Robot, buildField, makeBall, FIELD, WALLS, PLAY_WALL, ORANGE_HEX } from './stage3d.js';
+import { THREE, S3, Robot, buildField, makeBall, FIELD, WALLS, PLAY_WALL, ORANGE_HEX, LAMP_IN, lampMask } from './stage3d.js';
 import { buildStadium, ST, SC } from './stadium.js';
 import { G, clamp, lerp } from './font.js';
 import { Game, KICK } from './game.js';
@@ -66,7 +66,7 @@ export const Match={
           float n=h(floor(vUv*uRes*.5)+fract(uT*7.3)*91.7);
           gl_FragColor=vec4(clamp(vec3(1.,.98,.95)*w+vec3(n*n)*uN,0.,1.),1.); }`}));
       q.frustumCulled=false; this.glareScene.add(q) }
-    this.std=await buildStadium(sc,{quality:this.quality});
+    this.std=await buildStadium(sc,{quality:this.quality}); lampMask(this.std.pitchMat.material);   // luce dei fari solo dentro le sponde (in partita)
     // luce che segue il robot (ombre nitide vicino): calda fuori, fredda nello stadio
     const d=this.sun=new THREE.DirectionalLight(0xffd2b0,1.4); d.castShadow=true; d.shadow.mapSize.set(1024,1024); const c=d.shadow.camera; c.left=c.bottom=-.7; c.right=c.top=.7; c.near=.05; c.far=6; d.shadow.bias=-.0004; d.shadow.normalBias=.002; sc.add(d); sc.add(d.target);
     this.amb=new THREE.HemisphereLight(0xffc8a8,0x1a0f0a,.55); sc.add(this.amb);
@@ -227,7 +227,7 @@ export const Match={
     Fx.stop(); Stage.hide(); this.unlock(); Game.enter(); this.camS=null; this.el.classList.remove('is-run'); this.el.classList.add('is-game'); Score.layout(); Score.dirty=true; Band.layout() },
   /* partita: le luci dello stadio (spente) escono dalla scena — anche a intensità zero ogni luce costa su ogni pixel;
      l'ombra del sole si stringe sul campo 60 × 60 (più nitida). Nella corsa tutto torna come prima. */
-  gameLights(on){ const S=this.std; if(!S||!this.sun) return; if(S.lights) S.lights.visible=!on; this.spot.visible=!on; this.portalL.visible=!on; this.portal.visible=this.portal.visible&&!on;
+  gameLights(on){ const S=this.std; if(!S||!this.sun) return; LAMP_IN.value=on?1:0; if(S.lights) S.lights.visible=!on; this.spot.visible=!on; this.portalL.visible=!on; this.portal.visible=this.portal.visible&&!on;
     const c=this.sun.shadow.camera, h=on?.42:.7; c.left=c.bottom=-h; c.right=c.top=h; c.updateProjectionMatrix();
     const ms=on?2048:1024; if(this.sun.shadow.mapSize.x!==ms){ this.sun.shadow.mapSize.set(ms,ms); if(this.sun.shadow.map){ this.sun.shadow.map.dispose(); this.sun.shadow.map=null } } },
   // area libera tra il risultato (orologio) in alto e i comandi in basso: il campo si inquadra lì.

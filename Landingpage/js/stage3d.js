@@ -136,26 +136,19 @@ function mbGeo(){
     haloM:new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false})};
   return MBG }
 
-/* fari dei robot (prompt 41): più luminosi, con un piccolo alone, e (solo nella scena di Run e Play, opzione lamps) una luce vera
+/* fari dei robot (prompt 41): più luminosi (alone tolto nel 41 c: sembrava un puntino davanti al LED) e (solo nella scena di Run e Play, opzione lamps) una luce vera
    per faro: cono dalla punta del LED in avanti, del colore del faro, che si spegne col quadrato della distanza (fisica di three.js)
    → illumina leggermente pavimento, sponde, lettere e l'altro robot davanti. Niente ombre dei fari (costano troppo).
    I pannelli sponsor di Play ricevono solo questa luce (playWallGeometry, panelMaterial): per il resto restano come prima. */
 export const LAMP={
   glow:.5,              // luminosità del LED (× l'intensità di setLed; dal telefono 2 → 1 = colore pieno). Il LED non passa dalla
                         // tone mapping: prima l'arancio acceso diventava rosa chiaro, ora resta il colore vero, saturo
-  halo:.026,            // alone attorno al LED: diametro (m; il LED è 1 cm)
-  haloA:.55,            // alone: opacità a faro acceso
   power:.006,           // luce vera: intensità (candele; a 10 cm ≈ 0,6 sulle superfici di fronte, il sole di Play è 1,6)
   angle:.95,            // luce vera: metà apertura del cono (rad, ≈ 54°: LED diffuso)
   soft:1,               // luce vera: bordo del cono (0 = netto, 1 = sfumato)
   tilt:.12,             // luce vera: inclinazione verso il basso (rad)
-  dist:.6,              // luce vera: distanza (m) a cui finisce del tutto (il campo è 60 cm)
+  dist:.3,              // luce vera: distanza (m) a cui finisce del tutto (prima .6; il campo è 60 cm)
 };
-let HALO=null;
-function haloTex(){
-  if(HALO) return HALO; const s=64, c=document.createElement('canvas'); c.width=c.height=s; const x=c.getContext('2d'), g=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
-  g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.18,'rgba(255,255,255,.55)'); g.addColorStop(.45,'rgba(255,255,255,.14)'); g.addColorStop(1,'rgba(255,255,255,0)');
-  x.fillStyle=g; x.fillRect(0,0,s,s); HALO=new THREE.CanvasTexture(c); HALO.colorSpace=THREE.SRGBColorSpace; return HALO }
 // luce vera di un faro: intensità e distanza seguono la grandezza del robot (robot B che cresce nel passaggio al campo)
 function lampLight(){
   const L=new THREE.SpotLight(0xffffff,0,LAMP.dist,LAMP.angle,LAMP.soft,2); L.userData.base=0;
@@ -176,14 +169,11 @@ export class Robot{
     this.ledMats=[];
     for(const {g,side} of T.led){ const mat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x000000,roughness:.25,metalness:0,transparent:true,opacity:.92,toneMapped:false});
       mat.userData.side=side; this.ledMats.push(mat); this.model.add(new THREE.Mesh(g,mat)) }
-    // alone (tutti i robot) e luce vera (solo con lamps) di ogni faro
+    // luce vera di ogni faro (solo con lamps)
     this.lamps=[];
-    for(const side of ['L','R']){ const p=T.lamp&&T.lamp[side]; if(!p) continue;
-      const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex(),color:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,fog:false}));
-      halo.position.set(p.x+.002,p.y,p.z); halo.scale.setScalar(LAMP.halo); halo.renderOrder=3; this.model.add(halo);
-      let light=null;
-      if(lamps){ light=lampLight(); light.position.set(p.x,p.y,p.z); light.target.position.set(p.x+1,p.y-Math.tan(LAMP.tilt),p.z); this.model.add(light); this.model.add(light.target) }
-      this.lamps.push({side,halo,light}) }
+    if(lamps) for(const side of ['L','R']){ const p=T.lamp&&T.lamp[side]; if(!p) continue;
+      const light=lampLight(); light.position.set(p.x,p.y,p.z); light.target.position.set(p.x+1,p.y-Math.tan(LAMP.tilt),p.z); this.model.add(light); this.model.add(light.target);
+      this.lamps.push({side,light}) }
     this.setLed(led!=null?led:ORANGE_HEX,1.6);
     if(display){ const G=mbGeo(); this.disp=[new THREE.InstancedMesh(G.core,G.coreM,25),new THREE.InstancedMesh(G.halo,G.haloM,25)];
       for(const m of this.disp){ m.count=0; m.frustumCulled=false; m.renderOrder=2; this.model.add(m) } this.dispMask=0 }
@@ -196,9 +186,7 @@ export class Robot{
     for(const m of this.disp){ m.count=n; m.instanceMatrix.needsUpdate=true } }
   // side: 'L' / 'R' = solo il faro sinistro / destro (visti da chi guida), niente = tutti e due; k = luminosità 0‥1 (fari del telefono, lights.js)
   setLed(col,int=1.6,side,k=1){ for(const m of this.ledMats){ if(side&&m.userData.side!==side) continue; m.emissive.set(col); m.emissiveIntensity=int*k*LAMP.glow; m.color.set(col); if(k!==1) m.color.multiplyScalar(k) }
-    for(const l of this.lamps){ if(side&&l.side!==side) continue; const a=Math.max(0,Math.min(1,k));
-      l.halo.material.color.set(col); l.halo.material.opacity=LAMP.haloA*a; l.halo.visible=a>0;
-      if(l.light){ l.light.color.set(col); l.light.userData.base=LAMP.power*a } } }
+    for(const l of this.lamps){ if(side&&l.side!==side) continue; l.light.color.set(col); l.light.userData.base=LAMP.power*Math.max(0,Math.min(1,k)) } }
   // distanze percorse da ruota sinistra / destra (metri): le ruote girano attorno al loro asse (Z)
   roll(dl,dr=dl){ this.wl.rotation.z-=dl/this.R; this.wr.rotation.z-=dr/this.R; this.odo=(this.odo||0)+(Math.abs(dl)+Math.abs(dr))/2 }   // odo: strada delle ruote, per il motore
 }
@@ -358,6 +346,23 @@ function panelMaterial(map){
     .replaceAll('( NUM_DIR_LIGHTS > 0 )','( 0 > 0 )').replaceAll('( NUM_HEMI_LIGHTS > 0 )','( 0 > 0 )').replace('getAmbientLightIrradiance( ambientLightColor )','vec3( 0.0 )')) };
   m.customProgramCacheKey=()=>'panel-lamps';
   return m }
+/* tappeto di Play (prompt 41 b): i fari non fanno ombra, quindi la loro luce passava attraverso le sponde e illuminava il tappeto
+   fuori. Con LAMP_IN.value = 1 (solo in partita, match.js gameLights) le luci a cono arrivano al tappeto solo dentro il perimetro
+   interno delle sponde (ottagono di RING + tasche delle porte). Coordinate locali del piano 60 × 60 (vale a ogni scala). */
+export const LAMP_IN={value:0};
+export function lampMask(mat){
+  const f=v=>(+v).toFixed(5), L=f(FIELD.lineR), C=f((RING[1][0]-RING[1][1])*K), M=f(FIELD.mouthB), B=f(FIELD.backR);
+  const spot=THREE.ShaderChunk.lights_fragment_begin.split('NUM_SPOT_LIGHTS > 0');
+  const begin=spot[0]+'NUM_SPOT_LIGHTS > 0'+spot.slice(1).join('NUM_SPOT_LIGHTS > 0').replace('RE_Direct( directLight','directLight.color *= lampInside();\n\t\tRE_Direct( directLight');
+  mat.onBeforeCompile=sh=>{ sh.uniforms.uLampIn=LAMP_IN;
+    sh.vertexShader='varying vec2 vLampP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n\tvLampP = position.xy;');
+    sh.fragmentShader=`uniform float uLampIn; varying vec2 vLampP;
+float lampInside(){ if(uLampIn<.5) return 1.; vec2 p=abs(vLampP); const float e=.0008;
+  float field=step(p.x,${L}+e)*step(p.y,${L}+e)*step(p.x+p.y,${C}+e), pocket=step(p.y,${M}+e)*step(p.x,${B}+e);
+  return max(field,pocket); }
+`+sh.fragmentShader.replace('#include <lights_fragment_begin>',begin) };
+  mat.customProgramCacheKey=()=>'pitch-lamps';
+  mat.needsUpdate=true; return mat }
 /* campo completo di Play: tappeto (texture da campo.svg) e le sponde con i pannelli veri (sopra) */
 export async function buildField({logos=true,shadow=true,mat=true}={}){
   const G=new THREE.Group(); G.name='field';
