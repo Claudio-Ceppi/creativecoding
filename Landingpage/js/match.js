@@ -23,6 +23,8 @@ const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 // corsa
 const WORD='Autoscape', CAP=.26, GS=CAP/700, SLAB=.014, Z0=13.1, LANES=[0,-.2,.22,-.1,.24,-.22,.06,.2,-.14];
 const GZ=i=>12.45-i*.5, BODY={front:.08,rear:.037,half:.0396};
+// prompt 39: sul telefono (sotto 960 px) il robot va dritto da solo e ogni lettera vola sulla facciata quando il muso è a RUN_MOB_LEAD m da lei (niente schivate né urti); computer invariato
+const RUN_MOB_LEAD=.3, runMobile=()=>matchMedia('(max-width:959px)').matches;
 // percorso automatico: tunnel (x = 0) → curva a destra (R = 1,8) → dritto verso la porta +x
 const PZ0=8.0, S1=PZ0-2.1, RA=1.8, S2=S1+Math.PI/2*RA, PEND=S2+1.35, BALL0={x:2.06,z:.3};
 const U_EXIT=PZ0-ST.inner;                                  // u all'uscita del tunnel
@@ -153,15 +155,15 @@ export const Match={
       if(ds<0&&!this.path&&this.R.z>=Z0-.001&&this.ip>0){ const k=Math.max(ds*.0016/.6,-this.ip); this.ip+=k; ds-=k*.6/.0016 }
       if(this.ip<=0&&this.acc<-30&&this.R.z>=Z0-.001){ this.unlock(); const y=this.top()-innerHeight*.35; this.lenis?this.lenis.scrollTo(y,{duration:.8,force:true}):scrollTo(0,y) } }
     else ds=0;
-    const R=this.R; let blocked=null; const x0=R.x, z0=R.z, a0=R.a;
+    const R=this.R, mob=runMobile(); let blocked=null; const x0=R.x, z0=R.z, a0=R.a;
     if(!this.path){
       // corsa libera: sterzo verso la x del mouse; vicino alla facciata il pilota automatico allinea al tunnel
       const auto=sm(0,1,(9.1-R.z)/(9.1-PZ0));
-      const tA=clamp(Math.atan2(this.tx-R.x,.32),-1.05,1.05)*(1-auto)+(-R.x*3)*auto, turn=clamp(tA-R.a,-3.2*dt,3.2*dt);
-      if(!this.collides(R.x,R.z,R.a+turn)) R.a+=turn;
+      const tA=clamp(Math.atan2((mob?0:this.tx)-R.x,.32),-1.05,1.05)*(1-auto)+(-R.x*3)*auto, turn=clamp(tA-R.a,-3.2*dt,3.2*dt);
+      if(mob||!this.collides(R.x,R.z,R.a+turn)) R.a+=turn;
       let d=clamp(ds*.0019,-1.8*dt,1.8*dt);
       if(Math.abs(d)>1e-6){ let nx=R.x+Math.sin(R.a)*d, nz=Math.min(Z0,R.z-Math.cos(R.a)*d); nx=clamp(nx,-.6,.6); if(auto>.5) nx=lerp(nx,0,(auto-.5)*.5);
-        const g=this.collides(nx,nz,R.a);
+        const g=mob?null:this.collides(nx,nz,R.a);
         if(!g){ R.x=nx; R.z=nz } else { blocked=g; if(!this.collides(nx,R.z,R.a)&&Math.abs(nx-R.x)>1e-5) R.x=nx } }
       this.u=PZ0-R.z;
       const signDone=this.glyphs.every(g=>g.fly>=1); if(!signDone&&R.z<PZ0+.02) R.z=PZ0+.02;
@@ -185,7 +187,7 @@ export const Match={
       PlayAudio.goal(false); Fx.goal(null,'A',{x:Band.W*.5-Band.W*.15,y:Band.top+Band.H*.05,w:Band.W*.3,h:Band.H*.1}) }
     // lettere: peso che cresce avvicinandosi; superate → volano sulla facciata
     for(const g of this.glyphs){ const dz=R.z-g.z, k=sm(1.6,.15,dz), w=Math.round(lerp(50,140,k)/5)*5;
-      if(g.fly<0&&(this.path||R.z<g.z-.03)) g.fly=0;
+      if(g.fly<0&&(this.path||R.z<g.z-.03||mob&&R.z-BODY.front-g.z<RUN_MOB_LEAD)) g.fly=0;
       if(g.fly>=0){ g.fly=Math.min(1,g.fly+dt/.55) } const ww=g.fly>=0?140:w;
       if(ww!==g.w){ g.w=ww; if(g.mesh) g.grp.remove(g.mesh); g.mesh=new THREE.Mesh(this.geo(g.c,ww),this.mat); g.mesh.castShadow=true; g.grp.add(g.mesh) }
       if(g.fly>=0){ const e=easeIO(g.fly), sx=-1.2+g.i*(2.4/9), tx=sx, tz=ST.outer+.05, ty=this.std.signY, s=lerp(1,this.signScale,e);

@@ -333,8 +333,11 @@ input[type=range]:focus-visible{outline:2px solid var(--orange);outline-offset:3
 .tz.gas .trk{width:var(--thk);height:var(--len)} .tz.ste .trk{width:var(--len);height:var(--thk)}
 .trk i{position:absolute;left:50%;top:50%;z-index:1;width:calc(var(--thk)*.58);height:calc(var(--thk)*.58);border-radius:50%;background:#000;transform:translate(-50%,-50%);transition:transform .14s ease-out}
 .trk i.drag{transition:none}
-@media (max-width:959px){ #score,.rph{grid-column:1/-1;width:100%} .gamehud .clock{grid-column:3/5} .keys{display:none} .pctl .seg{grid-auto-columns:minmax(0,1fr)} .pctl .seg button{padding:0} .pctl .go{grid-column:1/3;grid-row:1} .pctl .rst{grid-column:3/4;grid-row:1;padding:0} .pctl .smode{grid-column:4/7;grid-row:1} .pctl .svia{grid-column:1/4;grid-row:2} .pctl .sview{grid-column:4/6;grid-row:2} .pctl .sview:has(+ .fsw[hidden]){grid-column:4/7} .pctl{row-gap:var(--GUT)}
-  .qr{bottom:calc(var(--M) + 2*max(44*var(--u),34px) + 2*var(--GUT))} }   /* prompt 27 b: riga 1 Start · Restart (prompt 27b) · Vs bot | 2 players | Online; riga 2 Keyboard | Controller · TV/Top · schermo intero; riga 3 le leve. Il pannello dei QR finisce sopra le due righe di pulsanti */
+@media (max-width:959px){ #score,.rph{grid-column:1/-1;width:100%} .gamehud .clock{grid-column:3/5;box-shadow:0 -2px 0 #fff} .keys{display:none} .pctl .seg{grid-auto-columns:minmax(0,1fr)} .pctl .seg button{padding:0} .pctl{row-gap:var(--GUT)}
+  .pctl .smode{grid-column:1/7;grid-row:1} .pctl .svia{grid-column:1/5;grid-row:2} .pctl .sview{grid-column:5/7;grid-row:2} .pctl .go{grid-column:1/3;grid-row:3} .pctl .rst{grid-column:3/5;grid-row:3;padding:0} .touchpad{grid-row:4}
+  .pctl:has(.fsw[hidden]) .go{grid-column:1/4} .pctl:has(.fsw[hidden]) .rst{grid-column:4/7}
+  .qr{bottom:calc(var(--M) + 3*max(44*var(--u),34px) + 3*var(--GUT))} }   /* prompt 40: 3 righe (le scritte non stavano su 2 al corpo del menu): 1 Vs bot | 2 players | Online; 2 Keyboard | Controller · TV/Top; 3 Start · Restart · schermo intero (senza schermo intero Start e Restart a metà); 4 le leve. Il pannello dei QR finisce sopra le tre righe.
+   Tempo: 2 px di bianco sopra il box (sotto il risultato, z 2) coprono la riga grigia della giunzione a metà pixel sulla cima delle cifre */
 /* schermo intero (prompt 09c, js/fullscreen.js): pulsante quadrato subito a destra di TV/Top, messaggio accanto */
 .fsw{grid-column:9/13;display:flex;align-items:center;gap:var(--GUT);min-width:0}
 .fsw[hidden]{display:none}
@@ -351,7 +354,7 @@ html.fs .qr{top:0}   /* Phones a schermo intero: niente menu, il pannello parte 
 html.fs .gamehud:has(> .qr:not([hidden]))::before{content:'';position:absolute;inset:0;background:#000}   /* e sotto i pulsanti nero, anche quando scendono (dietro ai pulsanti) */
 html.fs .pctl{transition:transform .5s cubic-bezier(.65,0,.35,1)}
 html.fs #match.fs-idle .pctl{transform:translateY(calc(100% + var(--M) + 2px))}
-@media (max-width:959px){ .fsw{grid-column:6/7;grid-row:2;position:relative} .fsb{width:100%;aspect-ratio:auto} .fsmsg{position:absolute;left:calc(100% + var(--GUT))} }   /* prompt 27c: pulsante largo quanto la colonna, a filo del bordo destro; scritta fuori dal flusso */
+@media (max-width:959px){ .fsw{grid-column:5/7;grid-row:3;position:relative} .fsb{width:100%;aspect-ratio:auto} .fsmsg{position:absolute;left:calc(100% + var(--GUT))} }   /* prompt 27c: pulsante largo quanto la colonna, a filo del bordo destro; scritta fuori dal flusso */
 
 /* ---------- crediti ---------- */
 .footbot{position:absolute;z-index:3;background:none;border:0;padding:0}
