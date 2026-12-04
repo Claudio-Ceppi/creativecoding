@@ -105,7 +105,10 @@ function loadModel(url){
       // fari (prompt 21a): sinistro e destro separati, dal lato della ruota sinistra / destra (visti da chi guida, come il firmware)
       { const ax=T.pivots.wl.clone().sub(T.pivots.wr), mid=T.pivots.wl.clone().add(T.pivots.wr).multiplyScalar(.5), side={L:[],R:[]};
         for(const g of ledG){ g.computeBoundingBox(); const c=g.boundingBox.getCenter(new THREE.Vector3()).sub(mid); side[c.dot(ax)>0?'L':'R'].push(g) }
-        for(const s of ['L','R']) if(side[s].length){ const g=merge(side[s]); if(g) T.led.push({g,side:s}); else for(const gg of side[s]) T.led.push({g:gg,side:s}) } }
+        for(const s of ['L','R']) if(side[s].length){ const g=merge(side[s]); if(g) T.led.push({g,side:s}); else for(const gg of side[s]) T.led.push({g:gg,side:s}) }
+        // punta di ogni faro (cupola del LED: x massima, centro in y e z) = da dove parte la sua luce (lampade, prompt 41)
+        T.lamp={}; for(const s of ['L','R']) if(side[s].length){ const b=new THREE.Box3(); for(const g of side[s]) b.union(g.boundingBox);
+          const c=b.getCenter(new THREE.Vector3()); T.lamp[s]=new THREE.Vector3(b.max.x,c.y,c.z) } }
       for(const k of ['body','wl','wr']) for(const {m} of T[k]){ m.envMapIntensity=.9 }
       res(T);
     };
@@ -133,9 +136,36 @@ function mbGeo(){
     haloM:new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false})};
   return MBG }
 
+/* fari dei robot (prompt 41): più luminosi, con un piccolo alone, e (solo nella scena di Run e Play, opzione lamps) una luce vera
+   per faro: cono dalla punta del LED in avanti, del colore del faro, che si spegne col quadrato della distanza (fisica di three.js)
+   → illumina leggermente pavimento, sponde, lettere e l'altro robot davanti. Niente ombre dei fari (costano troppo).
+   I pannelli sponsor di Play ricevono solo questa luce (playWallGeometry, panelMaterial): per il resto restano come prima. */
+export const LAMP={
+  glow:.5,              // luminosità del LED (× l'intensità di setLed; dal telefono 2 → 1 = colore pieno). Il LED non passa dalla
+                        // tone mapping: prima l'arancio acceso diventava rosa chiaro, ora resta il colore vero, saturo
+  halo:.026,            // alone attorno al LED: diametro (m; il LED è 1 cm)
+  haloA:.55,            // alone: opacità a faro acceso
+  power:.006,           // luce vera: intensità (candele; a 10 cm ≈ 0,6 sulle superfici di fronte, il sole di Play è 1,6)
+  angle:.95,            // luce vera: metà apertura del cono (rad, ≈ 54°: LED diffuso)
+  soft:1,               // luce vera: bordo del cono (0 = netto, 1 = sfumato)
+  tilt:.12,             // luce vera: inclinazione verso il basso (rad)
+  dist:.6,              // luce vera: distanza (m) a cui finisce del tutto (il campo è 60 cm)
+};
+let HALO=null;
+function haloTex(){
+  if(HALO) return HALO; const s=64, c=document.createElement('canvas'); c.width=c.height=s; const x=c.getContext('2d'), g=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
+  g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.18,'rgba(255,255,255,.55)'); g.addColorStop(.45,'rgba(255,255,255,.14)'); g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g; x.fillRect(0,0,s,s); HALO=new THREE.CanvasTexture(c); HALO.colorSpace=THREE.SRGBColorSpace; return HALO }
+// luce vera di un faro: intensità e distanza seguono la grandezza del robot (robot B che cresce nel passaggio al campo)
+function lampLight(){
+  const L=new THREE.SpotLight(0xffffff,0,LAMP.dist,LAMP.angle,LAMP.soft,2); L.userData.base=0;
+  L.updateMatrixWorld=function(f){ THREE.SpotLight.prototype.updateMatrixWorld.call(this,f);
+    const e=this.matrixWorld.elements, s2=e[0]*e[0]+e[1]*e[1]+e[2]*e[2]; this.intensity=this.userData.base*s2; this.distance=LAMP.dist*Math.sqrt(s2) };
+  return L }
+
 export class Robot{
   /* root (posizione a terra = centro dell'asse ruote) → yaw (rotazione su Y) → model */
-  constructor(team='A',{shadow=false,led,display=false}={}){
+  constructor(team='A',{shadow=false,led,display=false,lamps=false}={}){
     const T=TEMPLATES[team]||TEMPLATES.A; this.team=team; this.R=T.wheelR||.0162; this.track=.07;
     this.root=new THREE.Group(); this.yaw=new THREE.Group(); this.model=new THREE.Group(); this.root.add(this.yaw); this.yaw.add(this.model);
     const add=(list,parent)=>{ for(const {g,m} of list){
@@ -144,8 +174,16 @@ export class Robot{
     this.wl=new THREE.Group(); this.wl.position.copy(T.pivots.wl); add(T.wl,this.wl); this.model.add(this.wl);
     this.wr=new THREE.Group(); this.wr.position.copy(T.pivots.wr); add(T.wr,this.wr); this.model.add(this.wr);
     this.ledMats=[];
-    for(const {g,side} of T.led){ const mat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x000000,roughness:.25,metalness:0,transparent:true,opacity:.92});
+    for(const {g,side} of T.led){ const mat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x000000,roughness:.25,metalness:0,transparent:true,opacity:.92,toneMapped:false});
       mat.userData.side=side; this.ledMats.push(mat); this.model.add(new THREE.Mesh(g,mat)) }
+    // alone (tutti i robot) e luce vera (solo con lamps) di ogni faro
+    this.lamps=[];
+    for(const side of ['L','R']){ const p=T.lamp&&T.lamp[side]; if(!p) continue;
+      const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex(),color:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,fog:false}));
+      halo.position.set(p.x+.002,p.y,p.z); halo.scale.setScalar(LAMP.halo); halo.renderOrder=3; this.model.add(halo);
+      let light=null;
+      if(lamps){ light=lampLight(); light.position.set(p.x,p.y,p.z); light.target.position.set(p.x+1,p.y-Math.tan(LAMP.tilt),p.z); this.model.add(light); this.model.add(light.target) }
+      this.lamps.push({side,halo,light}) }
     this.setLed(led!=null?led:ORANGE_HEX,1.6);
     if(display){ const G=mbGeo(); this.disp=[new THREE.InstancedMesh(G.core,G.coreM,25),new THREE.InstancedMesh(G.halo,G.haloM,25)];
       for(const m of this.disp){ m.count=0; m.frustumCulled=false; m.renderOrder=2; this.model.add(m) } this.dispMask=0 }
@@ -157,7 +195,10 @@ export class Robot{
       for(const m of this.disp) m.setMatrixAt(n,M); n++ }
     for(const m of this.disp){ m.count=n; m.instanceMatrix.needsUpdate=true } }
   // side: 'L' / 'R' = solo il faro sinistro / destro (visti da chi guida), niente = tutti e due; k = luminosità 0‥1 (fari del telefono, lights.js)
-  setLed(col,int=1.6,side,k=1){ for(const m of this.ledMats){ if(side&&m.userData.side!==side) continue; m.emissive.set(col); m.emissiveIntensity=int*k; m.color.set(col); if(k!==1) m.color.multiplyScalar(k) } }
+  setLed(col,int=1.6,side,k=1){ for(const m of this.ledMats){ if(side&&m.userData.side!==side) continue; m.emissive.set(col); m.emissiveIntensity=int*k*LAMP.glow; m.color.set(col); if(k!==1) m.color.multiplyScalar(k) }
+    for(const l of this.lamps){ if(side&&l.side!==side) continue; const a=Math.max(0,Math.min(1,k));
+      l.halo.material.color.set(col); l.halo.material.opacity=LAMP.haloA*a; l.halo.visible=a>0;
+      if(l.light){ l.light.color.set(col); l.light.userData.base=LAMP.power*a } } }
   // distanze percorse da ruota sinistra / destra (metri): le ruote girano attorno al loro asse (Z)
   roll(dl,dr=dl){ this.wl.rotation.z-=dl/this.R; this.wr.rotation.z-=dr/this.R; this.odo=(this.odo||0)+(Math.abs(dl)+Math.abs(dr))/2 }   // odo: strada delle ruote, per il motore
 }
@@ -309,6 +350,14 @@ function playWallGeometry(pts,plan,{T,H}){
     if(j===quads.length-1||quads[j+1][0]!==gi){ g.addGroup(start,idx.length-start,gi); start=idx.length } });
   g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2)); g.setIndex(idx);
   return g }
+/* pannello sponsor (prompt 41): come prima (immagine piena, senza ombre né sole: emissiveMap) + solo la luce dei fari dei robot
+   (le luci a cono e puntiformi; sole, cielo e luce ambiente tolti dallo shader) */
+function panelMaterial(map){
+  const m=new THREE.MeshLambertMaterial({map,emissiveMap:map,emissive:0xffffff,toneMapped:false});
+  m.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin
+    .replaceAll('( NUM_DIR_LIGHTS > 0 )','( 0 > 0 )').replaceAll('( NUM_HEMI_LIGHTS > 0 )','( 0 > 0 )').replace('getAmbientLightIrradiance( ambientLightColor )','vec3( 0.0 )')) };
+  m.customProgramCacheKey=()=>'panel-lamps';
+  return m }
 /* campo completo di Play: tappeto (texture da campo.svg) e le sponde con i pannelli veri (sopra) */
 export async function buildField({logos=true,shadow=true,mat=true}={}){
   const G=new THREE.Group(); G.name='field';
@@ -317,14 +366,55 @@ export async function buildField({logos=true,shadow=true,mat=true}={}){
     floor.rotation.x=-Math.PI/2; floor.receiveShadow=shadow; G.add(floor) }
   const pts=WALLS.map(w=>[w.x1,w.z1]), wallM=new THREE.MeshStandardMaterial({color:0x0a0a0a,roughness:.55,metalness:0});
   const plan=wallPanels(), keys=[...new Set(plan.map(p=>p[0]))];
-  const mats=[wallM,...await Promise.all(keys.map(async k=>logos?new THREE.MeshBasicMaterial({map:await panelTexture(...PANELS[k]),toneMapped:false}):wallM))];
+  const mats=[wallM,...await Promise.all(keys.map(async k=>logos?panelMaterial(await panelTexture(...PANELS[k])):wallM))];
   const band=new THREE.Mesh(playWallGeometry(pts,plan.map(([k,at])=>({gi:1+keys.indexOf(k),w:PANELS[k][1]*K,at})),PLAY_WALL),mats);
   band.castShadow=shadow; band.receiveShadow=false; G.add(band);
   return G;
 }
+/* ---------------- palla (prompt 28 b): vetro arancio trasparente con riflessi, ombra di contatto ----------------
+   Vetro vero di three.js (`transmission`): attraverso la palla si vede, rifratto e tinto d'arancio, quello che sta dietro;
+   riflessi dell'ambiente netti (le "finestre" bianche). `glow` = un po' di arancio proprio, perché sul campo scuro
+   il vetro non diventi nero. */
+export const BALL={
+  trans:1,              // trasparenza del vetro (0 = arancio pieno opaco, 1 = tutto vetro)
+  body:.85,             // arancio della superficie (0 = vetro chiaro, il colore viene solo dallo spessore; 1 = tutto arancio, rosso scuro sul campo)
+  ior:1.5,              // indice di rifrazione (vetro 1,5): quanto si deforma ciò che si vede attraverso
+  rough:.03,            // superficie: 0 = vetro liscio, riflessi netti
+  tint:.028,            // distanza (m) dopo cui la luce che attraversa ha preso tutto il colore arancio (più piccolo = arancio più carico):
+                        // il centro (più spesso) è più arancio dei bordi, come una biglia
+  env:.8,               // forza dei riflessi dell'ambiente (più alto = bordo più bianco)
+  spec:.6,              // forza dei riflessi in generale (bordo bianco e punti di luce)
+  glow:.3,              // arancio proprio del vetro (più alto = meno trasparente)
+  shadow:.5,            // ombra di contatto: opacità a terra
+  shadowR:1.7,          // ombra di contatto: raggio in raggi della palla
+  shadowFade:.03,       // ombra di contatto: altezza (m) a cui sparisce (palla sollevata)
+};
+let ballRes=null;
+function ballResources(){
+  if(ballRes) return ballRes;
+  const mat=new THREE.MeshPhysicalMaterial({color:new THREE.Color(0xffffff).lerp(new THREE.Color(ORANGE_HEX),BALL.body),metalness:0,roughness:BALL.rough,
+    transmission:BALL.trans,ior:BALL.ior,thickness:FIELD.ballR*2,attenuationColor:ORANGE_HEX,attenuationDistance:BALL.tint,
+    specularIntensity:BALL.spec,emissive:ORANGE_HEX,emissiveIntensity:BALL.glow,
+    envMap:S3.env||null,envMapIntensity:BALL.env});   // envMap proprio: l'intensità dell'ambiente della scena (.35 in Play) non lo spegne
+  // ombra di contatto: macchia radiale morbida
+  const s=128, sc=document.createElement('canvas'); sc.width=sc.height=s; const y=sc.getContext('2d');
+  const g=y.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(.35,'rgba(0,0,0,.55)'); g.addColorStop(.7,'rgba(0,0,0,.15)'); g.addColorStop(1,'rgba(0,0,0,0)');
+  y.fillStyle=g; y.fillRect(0,0,s,s);
+  const blob=new THREE.CanvasTexture(sc);
+  const plane=new THREE.PlaneGeometry(2,2); plane.rotateX(-Math.PI/2);
+  ballRes={geo:new THREE.SphereGeometry(FIELD.ballR,48,32),mat,blob,plane};
+  return ballRes;
+}
 export function makeBall(){
-  const m=new THREE.Mesh(new THREE.SphereGeometry(FIELD.ballR,32,20),new THREE.MeshStandardMaterial({color:ORANGE_HEX,roughness:.42,metalness:0}));
-  m.castShadow=true; return m;
+  const R=ballResources(), m=new THREE.Mesh(R.geo,R.mat); m.castShadow=true;
+  // ombra di contatto: figlia della palla (sparisce con lei) ma sempre piatta a terra, sotto il centro, senza girare
+  const sh=new THREE.Mesh(R.plane,new THREE.MeshBasicMaterial({map:R.blob,transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  sh.matrixAutoUpdate=false; sh.frustumCulled=false; sh.renderOrder=1;
+  sh.updateMatrixWorld=function(){ const e=this.parent.matrixWorld.elements, h=Math.max(0,e[13]-FIELD.ballR), k=Math.max(0,1-h/BALL.shadowFade);
+    this.visible=k>0; this.material.opacity=BALL.shadow*k; const r=FIELD.ballR*BALL.shadowR*(1+h/BALL.shadowFade*.6);
+    this.matrixWorld.makeScale(r,1,r).setPosition(e[12],.0006,e[14]) };
+  sh.updateWorldMatrix=function(){ this.updateMatrixWorld() };
+  m.add(sh); return m;
 }
 export function lights(scene,{shadow=false,size=.5,dir=[.35,1,.55]}={}){
   scene.environment=S3.env;

@@ -73,8 +73,8 @@ export const Match={
     this.spot=new THREE.SpotLight(0xfff6ea,0,12,.5,.6,1); this.spot.position.set(0,4.6,0); this.spot.target.position.set(0,0,0); sc.add(this.spot); sc.add(this.spot.target); sc.environment=S3.env; sc.environmentIntensity=.35;
     // facciata: il riquadro della scritta e la luce
     // robot, palla
-    this.robot=new Robot('A',{shadow:true,display:true}); sc.add(this.robot.root);
-    this.robotB=new Robot('B',{shadow:true,display:true}); this.robotB.root.visible=false; sc.add(this.robotB.root);
+    this.robot=new Robot('A',{shadow:true,display:true,lamps:true}); sc.add(this.robot.root);
+    this.robotB=new Robot('B',{shadow:true,display:true,lamps:true}); this.robotB.root.visible=false; sc.add(this.robotB.root);
     this.ball=makeBall(); sc.add(this.ball); this.ballP={x:BALL0.x,z:BALL0.z,v:0};
     // le due palline in più del minuto extra (game.js Game.balls[1..2]): visibili solo quando sono in gioco
     this.balls=[this.ball,makeBall(),makeBall()]; for(const m of this.balls.slice(1)){ m.visible=false; sc.add(m) }
