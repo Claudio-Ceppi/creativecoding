@@ -130,7 +130,7 @@
       <div class="top g12"><div id="score" class="sc"></div><div id="clock" class="clock"><span>01:30</span></div><div id="replayHud" class="rph"><span id="rpTitle"></span><i><u id="rpLine"></u></i><span id="rpSub"></span></div></div>
       <div class="pctl g12">
         <button class="go c1-2" id="startBtn">Start</button>
-        <div class="seg c3-6" role="group" aria-label="Players"><button data-mode="bot" aria-pressed="true">vs bot</button><button data-mode="two" aria-pressed="false">2 players</button><button data-mode="phone" aria-pressed="false">Phones</button></div>
+        <div class="seg c3-6" role="group" aria-label="Players"><button data-mode="bot" aria-pressed="true">vs bot</button><button data-mode="two" aria-pressed="false">2 players</button><button data-mode="phone" aria-pressed="false">Phones</button><button data-mode="online" aria-pressed="false">Online</button></div>
         <div class="seg c7-8" role="group" aria-label="Camera"><button data-view="tv" aria-pressed="true">TV</button><button data-view="top" aria-pressed="false">Top</button></div>
         <div class="fsw" id="fsWrap" hidden><button class="fsb" id="fsBtn" aria-label="Full screen"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-in" d="M6.5 6.5L1.5 1.5M1.5 5.5V1.5H5.5M9.5 6.5L14.5 1.5M10.5 1.5H14.5V5.5M6.5 9.5L1.5 14.5M1.5 10.5V14.5H5.5M9.5 9.5L14.5 14.5M14.5 10.5V14.5H10.5"/><path class="i-out" d="M1.5 1.5L6.5 6.5M2.5 6.5H6.5V2.5M14.5 1.5L9.5 6.5M13.5 6.5H9.5V2.5M1.5 14.5L6.5 9.5M2.5 9.5H6.5V13.5M14.5 14.5L9.5 9.5M13.5 9.5H9.5V13.5"/></svg></button><span class="fsmsg" id="fsMsg">Press Esc to exit full screen</span></div>
         <span class="keys c9-12" id="keys"></span>
@@ -139,6 +139,7 @@
         <div class="qrc"><canvas id="qrA"></canvas><span>Robot A <i id="qrAst"></i></span></div>
         <div class="qrc"><canvas id="qrB"></canvas><span>Robot B <i id="qrBst"></i></span></div>
         <p id="qrNote" hidden></p>
+        <div class="qrinv" id="qrInvite" hidden><button class="inv" id="invBtn" hidden>Copy invite link</button><span id="invSt"></span></div>
       </div>
       <div class="touchpad" id="touchpad" hidden><div class="tz" id="tzGas"><i></i></div><div class="tz" id="tzSte"><i></i></div></div>
     </div>

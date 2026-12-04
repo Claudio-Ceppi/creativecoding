@@ -18,6 +18,7 @@ import { PlayAudio } from './playaudio.js';
 import { Fx, Show, Score, Stage, clockBar, now } from './poster.js';
 import { Remote } from './remote.js';
 import { Replay } from './replay.js';
+import { Online } from './online.js';
 
 export const RULE={duration:90,extra:60,goalPast:.01,touchCm:1.0,possHold:.6};
 // palline al calcio d'inizio: la prima al centro; nel minuto extra altre due sulla linea di metà campo, sopra e sotto, alla stessa distanza dal centro
@@ -62,19 +63,23 @@ function inPoly(x,z){ let c=false; for(let i=0,j=RINGP.length-1;i<RINGP.length;j
 const fx=x=>(x-FIELD.lineL)/(FIELD.lineR-FIELD.lineL), fy=z=>(z-FIELD.top)/(FIELD.bottom-FIELD.top);
 
 export const Game={
-  state:'off', mode:'bot', paused:false, keys:{}, lever:{gas:0,ste:0}, armed:false,
+  state:'off', mode:'bot', net:null, paused:false,   // net: partita online (prompt 38), 'host' = questo computer calcola la partita, 'guest' = la riceve
+  keys:{}, lever:{gas:0,ste:0}, armed:false,
   // modello (anche per le schede del poster)
   score:{A:0,B:0}, total:{A:0,B:0}, goals:[], seq:0, duration:RULE.duration, elapsed:0,
   A:null, B:null, ball:null, balls:null, extra:false,
   init(){ this.A=this.bot('A'); this.B=this.bot('B'); this.balls=BALLS0.map(()=>({x:0,z:0,vx:0,vz:0,on:false,lift:0})); this.ball=this.balls[0]; this.place(); this.resetStats(); this.ui();
     Remote.onCmd=(slot,l,r)=>{ const R=slot==='A'?this.A:this.B; R.remote=[l,r]; R.cmdT=now() };
     Remote.onLight=(slot,cmd,arg)=>{ this.onLight&&this.onLight(slot,cmd,arg) };
-    Remote.onDisplay=(slot,cmd,arg)=>{ this.onDisplay&&this.onDisplay(slot,cmd,arg) }; Remote.onStatus=()=>this.phones() },
+    Remote.onDisplay=(slot,cmd,arg)=>{ this.onDisplay&&this.onDisplay(slot,cmd,arg) }; Remote.onStatus=()=>this.phones(); Online.init(this) },
   // telefoni collegati o scollegati: con tutti e due collegati, dopo QR_HIDE s i QR lasciano il posto al campo; se uno si scollega tornano
+  // online (prompt 38): un robot è pronto anche se lo si guida con la tastiera (stato "Keyboard" sotto il suo QR)
   phones(){ clearTimeout(this.qrT); this.qrOff=false;
-    if(Remote.connected('A')&&Remote.connected('B')) this.qrT=setTimeout(()=>{ this.qrOff=true; this.btn() },QR_HIDE*1000);
-    this.sync() },
-  bot(t){ return {t,x:0,z:0,a:0,vl:0,vr:0,cl:0,cr:0,cmdT:-9,remote:null,prev:null,dl:0,dr:0,wallT:0,wnx:0,wnz:0,ai:null} },
+    const on=this.mode==='online', ready=t=>Remote.connected(t)||(on&&Online.ctl[t]==='k');
+    if(on&&Remote.code) for(const t of ['A','B']) if(!Remote.connected(t)) Remote.status(t,Online.ctl[t]==='k'?'Keyboard':'Scan with the phone',Online.ctl[t]==='k');
+    if(ready('A')&&ready('B')) this.qrT=setTimeout(()=>{ this.qrOff=true; this.btn() },QR_HIDE*1000);
+    this.sync(); Online.ui() },
+  bot(t){ return {t,x:0,z:0,a:0,vl:0,vr:0,cl:0,cr:0,cmdT:-9,remote:null,key:null,keyT:-9,prev:null,dl:0,dr:0,odo:[0,0],wallT:0,wnx:0,wnz:0,ai:null} },   // odo: strada delle ruote da sempre (online); key: tastiera dell'ospite
   place(){ for(const t of ['A','B']){ Object.assign(this[t],KICK[t],{vl:0,vr:0,prev:null,ai:null}) }
     this.balls.forEach((b,i)=>Object.assign(b,BALLS0[i],{vx:0,vz:0,lift:0,on:i===0||this.extra})) },
   resetStats(){ this.poss={A:0,B:0}; this.buckets=Array.from({length:NB},()=>({A:0,B:0,N:0})); this.heat={A:new Float32Array(1600),B:new Float32Array(1600)};
@@ -101,13 +106,19 @@ export const Game={
     this.view=innerWidth<960?'top':'tv'; this.setView(this.view);
   },
   focus(){ return this.state!=='off'&&this.visible },
-  setMode(m){ this.mode=m; document.querySelectorAll('#match [data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
-    if(m==='phone') Remote.open(); this.sync() },
+  setMode(m){
+    if(m!=='online'&&this.net){ const g=this.net==='guest'; Online.stop(); this.net=null; if(g){ this.fresh(); if(this.state!=='off') this.enter() } }   // ospite che esce: partita sua, da capo
+    if(m==='online'&&!this.net){ this.net='host'; Online.host() }
+    this.mode=m; document.querySelectorAll('#match [data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
+    if(m==='phone') Remote.open(); this.phones() },
+  // link d'invito (main.js): questa pagina entra nella stanza di un altro computer
+  join(code,b){ if(this.net) Online.stop(); this.net='guest'; this.mode='online'; document.querySelectorAll('#match [data-mode]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.mode==='online'));
+    Online.guest(code,b); this.phones() },
   setView(v){ this.view=v; document.querySelectorAll('#match [data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v)) },
   sync(){ const ph=innerWidth<960;
     document.getElementById('touchpad').hidden=!(ph&&this.mode!=='phone'&&this.state!=='off');
     const AR='<b class="kar">← ↑ → ↓</b>';   // frecce: Autoscape non le ha → font di riserva in grassetto, asta spessa come W A S D (prompt 33)
-    const k=document.getElementById('keys'); if(k) k.innerHTML=this.mode==='two'?'A  W A S D   ·   B  '+AR:this.mode==='bot'?(ph?'':'W A S D  /  '+AR):'';
+    const k=document.getElementById('keys'); if(k) k.innerHTML=this.mode==='two'?'A  W A S D   ·   B  '+AR:this.mode==='bot'||this.mode==='online'?(ph?'':'W A S D  /  '+AR):'';
     this.btn() },
   btn(){ const s=this.state, b=document.getElementById('startBtn');
     b.textContent=s==='over'?'Play again':s==='playing'?(this.paused?'Resume':'Pause'):s==='ready'?'Start':s==='ended'||s==='finale'?'Skip':'…';
@@ -115,46 +126,71 @@ export const Game={
     // Phones: i due QR grandi e centrati solo prima di cominciare (e a fine partita); durante il gioco spariscono
     // prima di cominciare, con i due telefoni collegati da QR_HIDE s (qrOff), si vede il campo e si provano i robot
     // anche a fine partita (over) i QR tornano solo se un telefono non è collegato
-    document.getElementById('qrPanel').hidden=!(this.mode==='phone'&&(s==='ready'||s==='over')&&!this.qrOff) },
+    document.getElementById('qrPanel').hidden=!((this.mode==='phone'||this.mode==='online')&&(s==='ready'||s==='over')&&!this.qrOff) },
   startBtn(){ if(this.state==='off') return; Snd.init();
+    if(this.net==='guest'){ Online.pub('up','C|btn'); return }   // online: il pulsante dell'ospite lo preme il padrone
     if(this.state==='ready') this.glide();
     else if(this.state==='playing'){ this.paused=!this.paused; this.btn() }
-    else if(this.state==='finale'||this.state==='ended'){ Show.skip() }
+    else if(this.state==='finale'||this.state==='ended'){ Show.skip(); this.net&&Online.event('skip') }
     else if(this.state==='over') this.newMatch() },
   // pronto a giocare (chiamato da match.js alla fine della trasformazione del campo)
-  enter(){ this.state='ready'; this.place(); Replay.cut(); this.sync() },
+  enter(){ this.state='ready'; this.place(); Replay.cut(); this.sync(); Online.hello() },   // ospite: chiede subito com'è la partita
   leave(){ this.state='off'; Fx.stop(); Show.stop(); Stage.hide(); this.sync() },
-  newMatch(){ Show.stop(); Replay.clear(); Fx.stop(); Stage.hide(); this.score={A:0,B:0}; this.goals=[]; this.seq=0; this.elapsed=0; this.paused=false;
-    this.extra=false; this.duration=RULE.duration; for(let i=1;i<this.balls.length;i++) this.balls[i].on=false; this.ball.on=true; this.resetStats(); Score.dirty=true; this.glide() },
+  newMatch(){ this.fresh(); this.net&&Online.event('new'); this.glide() },
+  fresh(){ Show.stop(); Replay.clear(); Fx.stop(); Stage.hide(); this.score={A:0,B:0}; this.goals=[]; this.seq=0; this.elapsed=0; this.paused=false;
+    this.extra=false; this.duration=RULE.duration; for(let i=1;i<this.balls.length;i++) this.balls[i].on=false; this.ball.on=true; this.resetStats(); Score.dirty=true },
   // robot e palline tornano da soli al loro posto; nel minuto extra le due palline in più compaiono al loro posto con un saltello
   glide(){ this.state='reset'; this.resetT=now();
     this.balls.forEach((b,i)=>{ if((i===0||this.extra)&&!b.on){ Object.assign(b,BALLS0[i],{vx:0,vz:0}); b.on=true } });
-    this.from={A:{...this.A},B:{...this.B},balls:this.balls.map(b=>({...b}))}; this.btn() },
-  countdown(){ this.state='countdown'; this.btn(); Fx.countdown(3); this.tick=3 },
-  kickoff(){ this.state='playing'; this.paused=false; PlayAudio.kick(); this.btn() },
+    this.from={A:{...this.A},B:{...this.B},balls:this.balls.map(b=>({...b}))}; this.btn(); this.net&&Online.event('glide') },
+  countdown(){ this.state='countdown'; this.btn(); Fx.countdown(3); this.tick=3; this.net==='host'&&Online.event('count') },
+  kickoff(){ this.state='playing'; this.paused=false; PlayAudio.kick(); this.btn(); this.net==='host'&&Online.event('kick') },
   goal(team){ const o=team==='A'?'B':'A', own=this.contact[o]>this.contact[team]&&now()-this.contact[o]<4;   // autogol (audio e testo del replay, og come nel poster): ultimo tocco di chi difende quella porta
     this.score[team]++; this.seq++; const g={team,t:this.elapsed,n:this.seq,d:this.duration,og:own?o:null}; this.goals.push(g); Replay.goal(g,this); this.state='goal'; this.btn();
-    PlayAudio.goal(own); Score.dirty=true; Fx.goal(this,team) },
+    PlayAudio.goal(own); Score.dirty=true; Fx.goal(this,team); this.net&&Online.event('goal',{g,sc:{...this.score}}) },
   // fine del tempo: pareggio nel tempo normale → minuto extra; altrimenti (o dopo il minuto extra) il finale di sempre
   timeUp(){ if(!this.extra&&this.score.A===this.score.B) this.startExtra(); else this.end() },
   startExtra(){ this.extra=true; this.duration=RULE.duration+RULE.extra;
     // possesso: altre colonne da 2 s per il minuto extra (stessa larghezza di quelle del tempo normale)
     for(let i=Math.round(RULE.extra/RULE.duration*NB);i>0;i--) this.buckets.push({A:0,B:0,N:0});
-    this.state='extra'; PlayAudio.extra(); Score.dirty=true; this.btn(); Fx.extra() },
+    this.state='extra'; PlayAudio.extra(); Score.dirty=true; this.btn(); Fx.extra(); this.net==='host'&&Online.event('extra') },
   // gol nel minuto extra: solo il risultato (niente banda, il tempo corre); la pallina sparisce e torna al centro appena è libero
-  extraGoal(b,team){ this.score[team]++; this.seq++; const g={team,t:this.elapsed,n:this.seq,d:this.duration}; this.goals.push(g); Replay.goal(g,this,b); Score.dirty=true; b.on=false; b.vx=b.vz=0; PlayAudio.extraGoal() },
+  extraGoal(b,team){ this.score[team]++; this.seq++; const g={team,t:this.elapsed,n:this.seq,d:this.duration}; this.goals.push(g); Replay.goal(g,this,b); Score.dirty=true; b.on=false; b.vx=b.vz=0; PlayAudio.extraGoal(); this.net&&Online.event('xgoal',{g,i:this.balls.indexOf(b),sc:{...this.score}}) },
   // centro libero: nessun robot (corpo e rebbi) e nessuna pallina sopra il punto del calcio d'inizio
   centerFree(){ for(const R of [this.A,this.B]) for(const [u0,u1,v0,v1] of [[BODY.u0,BODY.u1,-BODY.v,BODY.v],[PRONG.u0,PRONG.u1,PRONG.v0,PRONG.v1],[PRONG.u0,PRONG.u1,-PRONG.v1,-PRONG.v0]]){
       const [u,v]=local(R,0,0), [cu,cv]=closestRect(u,v,u0,u1,v0,v1); if(Math.hypot(u-cu,v-cv)<BR+.008) return false }
     for(const b of this.balls) if(b.on&&Math.hypot(b.x,b.z)<2*BR+.004) return false; return true },
   end(){ this.state='ended'; const {A,B}=this.score, win=A>B?'A':B>A?'B':null; if(win) this.total[win]++; PlayAudio.end(); Score.dirty=true; this.btn();
+    if(this.net==='host') Online.event('end',{st:Online.stats(),tot:{...this.total}});
     Show.start(this,win,()=>{ this.state='over'; this.btn(); this.onOver&&this.onOver() }); this.state='finale'; this.btn() },   // onOver: esce dallo schermo intero (main.js)
+
+  /* ---------- partita online, ospite (prompt 38): eventi del padrone, stessi suoni e animazioni ---------- */
+  netEvent(ev){ const d=ev.d||{};
+    switch(ev.n){
+      case 'sync': if(this.state==='off') return; Fx.stop(); Show.stop(); Stage.hide();
+        Object.assign(this,{score:{...d.sc},goals:d.goals,seq:d.seq,extra:!!d.x,duration:d.dur,total:{...d.tot},paused:!!d.p,elapsed:d.e});
+        this.state=d.st==='ended'||d.st==='finale'?'over':d.st==='off'?'ready':d.st; Score.dirty=true; this.btn(); break;
+      case 'new': this.fresh(); break;
+      case 'glide': this.state='reset'; this.btn(); break;
+      case 'count': this.countdown(); break;
+      case 'kick': this.kickoff(); break;
+      case 'goal': { const g=d.g; this.score={...d.sc}; this.seq=g.n; this.goals.push(g); Replay.goal(g,this); this.state='goal'; this.btn();
+        PlayAudio.goal(!!g.og); Score.dirty=true; Fx.goal(this,g.team); break }
+      case 'extra': this.startExtra(); break;
+      case 'xgoal': { const g=d.g, b=this.balls[d.i]; this.score={...d.sc}; this.seq=g.n; this.goals.push(g); if(b){ Replay.goal(g,this,b); b.on=false } Score.dirty=true; PlayAudio.extraGoal(); break }
+      case 'end': Object.assign(this,Online.unstats(d.st)); this.end(); this.total={...d.tot}; break;
+      case 'skip': Show.skip(); break } },
+  // tastiera o leve di questo computer (comandi del telecomando, prima della curva del firmware)
+  localSpeeds(){ const K=this.keys;
+    return (K.w||K.s||K.a||K.d||K.ArrowUp||K.ArrowDown||K.ArrowLeft||K.ArrowRight)?keySpeeds(K.w||K.ArrowUp,K.s||K.ArrowDown,K.a||K.ArrowLeft,K.d||K.ArrowRight):leverSpeeds(this.lever.gas,this.lever.ste) },
 
   /* ---------- comandi ---------- */
   input(R){
     const t=R.t, K=this.keys, tm=now(); let c=null;
-    if(this.state==='countdown'||this.state==='goal'||this.state==='extra'||this.state==='reset'||this.state==='finale'||(this.state==='over'&&this.mode!=='phone')||this.state==='ended'||this.paused){ R.cl=R.cr=0; R.ai=null; return }   // bot: memoria azzerata a ogni ripresa; Phones: a fine partita (over) i robot si guidano dal telefono come prima di Start
-    if(this.mode==='phone'&&Remote.connected(t)) c=R.remote&&tm-R.cmdT<1?R.remote:[0,0];
+    if(this.state==='countdown'||this.state==='goal'||this.state==='extra'||this.state==='reset'||this.state==='finale'||(this.state==='over'&&this.mode!=='phone'&&this.mode!=='online')||this.state==='ended'||this.paused){ R.cl=R.cr=0; R.ai=null; return }   // bot: memoria azzerata a ogni ripresa; Phones: a fine partita (over) i robot si guidano dal telefono come prima di Start
+    if((this.mode==='phone'||this.mode==='online')&&Remote.connected(t)) c=R.remote&&tm-R.cmdT<1?R.remote:[0,0];
+    // online: A = tastiera di questo computer, B = tastiera dell'ospite (ferma dopo 1 s senza notizie, come il telecomando)
+    else if(this.mode==='online'){ if(t==='A'){ c=this.localSpeeds(); if(c[0]||c[1]) Online.setCtl('A','k') } else c=R.key&&tm-R.keyT<1?R.key:[0,0] }
     else if(t==='A'&&this.mode!=='phone'){ c=this.mode==='two'?keySpeeds(K.w,K.s,K.a,K.d):
         (K.w||K.s||K.a||K.d||K.ArrowUp||K.ArrowDown||K.ArrowLeft||K.ArrowRight)?keySpeeds(K.w||K.ArrowUp,K.s||K.ArrowDown,K.a||K.ArrowLeft,K.d||K.ArrowRight):leverSpeeds(this.lever.gas,this.lever.ste) }
     else if(t==='B'&&this.mode==='two') c=keySpeeds(K.ArrowUp,K.ArrowDown,K.ArrowLeft,K.ArrowRight);
@@ -240,7 +276,7 @@ export const Game={
 
   /* ---------- fisica ---------- */
   stepRobot(R,dt){ const tl=R.cl/100*VMAX, tr=R.cr/100*VMAX, k=1-Math.exp(-dt/TAU); R.vl+=(tl-R.vl)*k; R.vr+=(tr-R.vr)*k;
-    const v=(R.vl+R.vr)/2, w=(R.vl-R.vr)/TRACK; R.prev={x:R.x,z:R.z,a:R.a}; R.a+=w*dt; R.x+=Math.cos(R.a)*v*dt; R.z+=Math.sin(R.a)*v*dt; R.dl+=R.vl*dt; R.dr+=R.vr*dt },
+    const v=(R.vl+R.vr)/2, w=(R.vl-R.vr)/TRACK; R.prev={x:R.x,z:R.z,a:R.a}; R.a+=w*dt; R.x+=Math.cos(R.a)*v*dt; R.z+=Math.sin(R.a)*v*dt; R.dl+=R.vl*dt; R.dr+=R.vr*dt; R.odo[0]+=R.vl*dt; R.odo[1]+=R.vr*dt },
   wallsRobot(R){ let hit=false;
     for(let it=0;it<4;it++){ const P=bodyPoly(R).concat(rectPoly(R,PRONG.u0,PRONG.u1,PRONG.v0,PRONG.v1),rectPoly(R,PRONG.u0,PRONG.u1,-PRONG.v1,-PRONG.v0)); let moved=false;
       // angolo del robot fuori dal campo → il robot torna dentro fino al punto più vicino della sponda (prima le sponde erano allungate
@@ -334,6 +370,7 @@ export const Game={
   /* ---------- passo ---------- */
   update(dt){
     if(this.state==='off') return; dt=Math.min(dt,1/20);
+    if(this.net){ Online.update(); if(this.net==='guest') return }   // ospite: posizioni ed eventi arrivano dal padrone, niente fisica né regole qui
     if(!this.visible&&this.state==='playing'&&!this.paused){ this.paused=true; this.btn() }
     for(const R of [this.A,this.B]) this.input(R);
     if(this.state==='countdown'&&Fx.countDone()) this.kickoff();
@@ -342,7 +379,7 @@ export const Game={
     // dopo EXTRA TIME: uguale (tutto al suo posto, poi 3‑2‑1)
     if(this.state==='extra'&&Fx.mode!=='extra') this.glide();
     if(this.state==='reset'){ const k=clamp((now()-this.resetT)/1.3,0,1), e=k*k*(3-2*k), wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
-      for(const t of ['A','B']){ const f=this.from[t], R=this[t], K=KICK[t]; R.x=lerp(f.x,K.x,e); R.z=lerp(f.z,K.z,e); R.a=f.a+wrap(K.a-f.a)*e; R.vl=R.vr=0; R.dl+=.002; R.dr+=.002 }
+      for(const t of ['A','B']){ const f=this.from[t], R=this[t], K=KICK[t]; R.x=lerp(f.x,K.x,e); R.z=lerp(f.z,K.z,e); R.a=f.a+wrap(K.a-f.a)*e; R.vl=R.vr=0; R.dl+=.002; R.dr+=.002; R.odo[0]+=.002; R.odo[1]+=.002 }
       this.balls.forEach((b,i)=>{ if(!b.on) return; const fb=this.from.balls[i], P=BALLS0[i]; b.x=lerp(fb.x,P.x,e); b.z=lerp(fb.z,P.z,e); b.vx=b.vz=0; b.lift=Math.sin(Math.PI*k)*.06 });
       if(k>=1){ for(const b of this.balls) b.lift=0; this.countdown() } return }
     if(!(this.state==='playing'&&this.paused)&&this.state!=='countdown') this.physics(dt);

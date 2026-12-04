@@ -179,6 +179,8 @@ async function boot(){
   Display.init({ robot:slot=>slot==='A'?Match.robot:Match.robotB, on:()=>Match.phase==='game' });
   Game.onDisplay=(slot,cmd,arg)=>Display.msg(slot,cmd,arg); Lights.onArrow=(slot,dir,lit)=>Display.arrow(slot,dir,lit);
   await Match.init(lenis);
+  // link d'invito di una partita online (prompt 38): …/?online=<stanza>&b=<broker>#match → questa pagina entra nella stanza
+  { const q=new URLSearchParams(location.search), room=(q.get('online')||'').replace(/[^a-z0-9]/gi,'').slice(0,12); if(room) Game.join(room,+q.get('b')||0) }
   html.classList.add('ready');
   let last=performance.now();
   const loop=t=>{
