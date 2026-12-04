@@ -9,7 +9,8 @@
      immagine arriva a quel momento (banda del gol e palla in porta insieme).
    · Ospite → padrone ("up"): "K|l,r" tastiera/leve dell'ospite (robot B), "C|btn" (Start/Pause/Skip/Play again),
      "C|hello" (chiede lo stato della partita), "H" (ci sono, ogni ONLINE.hb s).
-   · Tastiera: il padrone guida A, l'ospite B (se a quel robot non è collegato un telefono).
+   · Keys / Phones (prompt 27): lo decide il padrone per tutti e due ("v" nelle posizioni; l'ospite chiede con "C|via:keys|phone").
+     Keys: il padrone guida A con la tastiera, l'ospite B. Phones: ognuno col suo telefono (un QR: A il padrone, B l'ospite), tastiere ferme.
    ===================================================================== */
 import { Remote, CONTROLLER_URL } from './remote.js';
 
@@ -54,21 +55,24 @@ export const Online={
     if(!conn) t='Connecting…';
     else if(this.role==='host'){ ok=this.peerOn; t='You are Robot A · '+(ok?'Friend connected':'Send the link to a friend') }
     else { ok=this.peerOn&&!this.left; t='You are Robot B · '+(this.left?'Your friend left the match':ok?'Online with your friend':'Waiting for your friend…') }
-    st.textContent=t; box.classList.toggle('ok',ok) },
+    st.textContent=t; box.classList.toggle('ok',ok);
+    if(ok!==this.fOn){ this.fOn=ok; setTimeout(()=>this.G.phones()) } },   // prompt 27: l'amico arriva o se ne va → Game ricontrolla quando nascondere il pannello
+  friend(){ return !!this.fOn },
   setCtl(t,v){ if(this.ctl[t]===v) return; this.ctl[t]=v; this.G.phones() },
 
   /* ---------- messaggi in arrivo ---------- */
   recv(sub,s){
     if(this.role==='host'&&sub==='game/up'){ const ty=s[0], d=s.slice(2); this.peerT=now();
       if(ty==='K'){ const [l,r]=d.split(',').map(Number); if(!isFinite(l)||!isFinite(r)) return; const B=this.G.B; B.key=[l,r]; B.keyT=now(); if(l||r) this.setCtl('B','k') }
-      else if(ty==='C'){ if(d==='hello') this.event('sync',this.state()); else if(d==='btn') this.G.startBtn() }
+      else if(ty==='C'){ if(d==='hello') this.event('sync',this.state()); else if(d==='btn') this.G.startBtn(); else if(d.startsWith('via:')) this.G.setVia(d.slice(4),true) }   // prompt 27: Keys/Phones chiesto dall'ospite
       if(!this.peerOn){ this.peerOn=true; this.ui() } return }
     if(this.role==='guest'&&sub==='game/down'){ let m; try{ m=JSON.parse(s.slice(2)) }catch(e){ return }
       const T=now(); this.peerT=T; if(!this.peerOn||this.left){ this.peerOn=true; this.left=false; this.ui() }
       // orologio: differenza più piccola (= arrivo più veloce) tra il mio tempo e quello del padrone negli ultimi ~3 s
       this.offs.push(T-m.t); if(this.offs.length>60) this.offs.shift(); this.off=Math.min(...this.offs);
       if(s[0]==='S'){ this.snaps.push(m); if(this.snaps.length>120) this.snaps.shift(); if(m.o) Remote.owner={A:m.o[0]||null,B:m.o[1]||null};
-        if(m.c!==this.ctlS){ this.ctlS=m.c; this.ctl={A:m.c[0]==='k'?'k':'',B:m.c[1]==='k'?'k':''}; this.G.phones() } }
+        if(m.c!==this.ctlS){ this.ctlS=m.c; this.ctl={A:m.c[0]==='k'?'k':'',B:m.c[1]==='k'?'k':''}; this.G.phones() }
+        const v=m.v?'phone':'keys'; if(v!==this.G.via) this.G.setVia(v,true) }
       else if(s[0]==='E'){ if(m.n==='sync'){ this.evq=[]; this.G.netEvent(m) }
         else if(m.n==='off'){ this.left=true; this.peerOn=false; this.ui() }
         else { this.evq.push(m); if(this.evq.length>100) this.evq.shift() } } } },
@@ -91,7 +95,7 @@ export const Online={
       if(!Remote.mq||T-this.sendT<1/ONLINE.rate) return; this.sendT=T;
       const R=k=>{ const r=G[k]; return [r4(r.x),r4(r.z),r3(r.a),r4(r.odo[0]),r4(r.odo[1])] };
       this.pub('down','S|'+JSON.stringify({t:r3(T),A:R('A'),B:R('B'),b:G.balls.map(b=>[r4(b.x),r4(b.z),b.on?1:0,r3(b.lift||0)]),e:r3(G.elapsed),p:G.paused?1:0,
-        c:(this.ctl.A||'-')+(this.ctl.B||'-'),o:[Remote.conns.A||'',Remote.conns.B||'']})); return }
+        c:(this.ctl.A||'-')+(this.ctl.B||'-'),v:G.via==='phone'?1:0,o:[Remote.conns.A||'',Remote.conns.B||'']})); return }
     if(this.role!=='guest') return;
     if(this.peerOn&&T-this.peerT>ONLINE.lost){ this.peerOn=false; this.ui() }
     if(T-this.hbT>ONLINE.hb){ this.hbT=T; this.pub('up','H') }

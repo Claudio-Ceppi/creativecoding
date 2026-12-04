@@ -63,8 +63,8 @@ function inPoly(x,z){ let c=false; for(let i=0,j=RINGP.length-1;i<RINGP.length;j
 const fx=x=>(x-FIELD.lineL)/(FIELD.lineR-FIELD.lineL), fy=z=>(z-FIELD.top)/(FIELD.bottom-FIELD.top);
 
 export const Game={
-  state:'off', mode:'bot', net:null, paused:false,   // net: partita online (prompt 38), 'host' = questo computer calcola la partita, 'guest' = la riceve
-  keys:{}, lever:{gas:0,ste:0}, armed:false,
+  state:'off', mode:'bot', via:'keys', net:null, paused:false,   // via (prompt 27): 'keys' = tutti con la tastiera, 'phone' = tutti col telefono (mai misti); net: partita online (prompt 38), 'host' = questo computer calcola la partita, 'guest' = la riceve
+  keys:{}, levers:{A:{gas:0,ste:0},B:{gas:0,ste:0}}, get lever(){ return this.levers.A }, armed:false,   // leve sullo schermo: A (anche Vs bot e Online), B solo in 2 players
   // modello (anche per le schede del poster)
   score:{A:0,B:0}, total:{A:0,B:0}, goals:[], seq:0, duration:RULE.duration, elapsed:0,
   A:null, B:null, ball:null, balls:null, extra:false,
@@ -72,12 +72,12 @@ export const Game={
     Remote.onCmd=(slot,l,r)=>{ const R=slot==='A'?this.A:this.B; R.remote=[l,r]; R.cmdT=now() };
     Remote.onLight=(slot,cmd,arg)=>{ this.onLight&&this.onLight(slot,cmd,arg) };
     Remote.onDisplay=(slot,cmd,arg)=>{ this.onDisplay&&this.onDisplay(slot,cmd,arg) }; Remote.onStatus=()=>this.phones(); Online.init(this) },
-  // telefoni collegati o scollegati: con tutti e due collegati, dopo QR_HIDE s i QR lasciano il posto al campo; se uno si scollega tornano
-  // online (prompt 38): un robot è pronto anche se lo si guida con la tastiera (stato "Keyboard" sotto il suo QR)
+  // QR (prompt 27): con Phones uno per giocatore di questo computer — Vs bot: A; 2 players: A e B; Online: il mio robot (A chi ha creato la stanza, B l'amico)
+  slots(){ return this.via!=='phone'?[]:this.mode==='two'?['A','B']:this.mode==='online'?[this.net==='guest'?'B':'A']:['A'] },
+  // telefoni collegati o scollegati: con i QR mostrati tutti collegati (e in Online con l'amico arrivato), dopo QR_HIDE s il pannello lascia il posto al campo
   phones(){ clearTimeout(this.qrT); this.qrOff=false;
-    const on=this.mode==='online', ready=t=>Remote.connected(t)||(on&&Online.ctl[t]==='k');
-    if(on&&Remote.code) for(const t of ['A','B']) if(!Remote.connected(t)) Remote.status(t,Online.ctl[t]==='k'?'Keyboard':'Scan with the phone',Online.ctl[t]==='k');
-    if(ready('A')&&ready('B')) this.qrT=setTimeout(()=>{ this.qrOff=true; this.btn() },QR_HIDE*1000);
+    const sl=this.slots(); for(const t of ['A','B']){ const e=document.getElementById('qrc'+t); if(e) e.hidden=!sl.includes(t) }
+    if(sl.every(t=>Remote.connected(t))&&(this.mode!=='online'||Online.friend())) this.qrT=setTimeout(()=>{ this.qrOff=true; this.btn() },QR_HIDE*1000);
     this.sync(); Online.ui() },
   bot(t){ return {t,x:0,z:0,a:0,vl:0,vr:0,cl:0,cr:0,cmdT:-9,remote:null,key:null,keyT:-9,prev:null,dl:0,dr:0,odo:[0,0],wallT:0,wnx:0,wnz:0,ai:null} },   // odo: strada delle ruote da sempre (online); key: tastiera dell'ospite
   place(){ for(const t of ['A','B']){ Object.assign(this[t],KICK[t],{vl:0,vr:0,prev:null,ai:null}) }
@@ -88,6 +88,7 @@ export const Game={
   /* ---------- interfaccia ---------- */
   ui(){
     document.querySelectorAll('#match [data-mode]').forEach(b=>b.addEventListener('click',()=>this.setMode(b.dataset.mode)));
+    document.querySelectorAll('#match [data-via]').forEach(b=>b.addEventListener('click',()=>this.setVia(b.dataset.via)));
     document.querySelectorAll('#match [data-view]').forEach(b=>b.addEventListener('click',()=>this.setView(b.dataset.view)));
     document.getElementById('startBtn').addEventListener('click',()=>this.startBtn());
     addEventListener('keydown',e=>{ if(!this.focus()) return; const k=e.key.length===1?e.key.toLowerCase():e.key;
@@ -95,38 +96,52 @@ export const Game={
       if(e.repeat) return; this.keys[k]=true; if(k===' ') this.startBtn(); else if(k==='v') this.setView(this.view==='tv'?'top':'tv') });
     addEventListener('keyup',e=>{ const k=e.key.length===1?e.key.toLowerCase():e.key; this.keys[k]=false });
     addEventListener('blur',()=>{ this.keys={} });
-    const bind=(el,key,axis)=>{ let id=null, o=null; const dot=el.querySelector('i');
-      const set=e=>{ const r=el.getBoundingClientRect(); const v=axis==='y'?clamp((o-e.clientY)/(r.height*.42),-1,1):clamp((e.clientX-o)/(r.width*.42),-1,1); this.lever[key]=v;
-        dot.style.left=(axis==='x'?(o-r.left)+v*r.width*.42:r.width/2)+'px'; dot.style.top=(axis==='y'?(o-r.top)-v*r.height*.42:r.height/2)+'px' };
-      el.addEventListener('pointerdown',e=>{ id=e.pointerId; el.setPointerCapture(id); o=axis==='y'?e.clientY:e.clientX; el.classList.add('on'); set(e) });
+    // leve sullo schermo (prompt 27 b): leva visibile che parte dal centro del binario; spostamento dal punto toccato (niente salti), fino in fondo = ±1
+    const bind=(el,L,key,axis)=>{ let id=null, o=0; const k=el.querySelector('i');
+      const set=e=>{ const r=el.getBoundingClientRect(), span=Math.max(1,((axis==='y'?r.height:r.width)-k.offsetWidth)/2);
+        const v=axis==='y'?clamp((o-e.clientY)/span,-1,1):clamp((e.clientX-o)/span,-1,1); L[key]=v;
+        k.style.transform=axis==='y'?`translateY(${-v*span}px)`:`translateX(${v*span}px)` };
+      el.addEventListener('pointerdown',e=>{ e.preventDefault(); id=e.pointerId; el.setPointerCapture(id); o=axis==='y'?e.clientY:e.clientX; el.classList.add('on'); set(e) });
       el.addEventListener('pointermove',e=>{ if(e.pointerId===id) set(e) });
-      const end=e=>{ if(e.pointerId!==id) return; id=null; this.lever[key]=0; el.classList.remove('on') };
-      el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end) };
-    bind(document.getElementById('tzGas'),'gas','y'); bind(document.getElementById('tzSte'),'ste','x');
+      const end=e=>{ if(e.pointerId!==id) return; id=null; L[key]=0; k.style.transform=''; el.classList.remove('on') };
+      el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end); el.addEventListener('lostpointercapture',end) };
+    document.querySelectorAll('#touchpad .lvset').forEach(g=>{ const L=this.levers[g.dataset.t]; bind(g.querySelector('.gas'),L,'gas','y'); bind(g.querySelector('.ste'),L,'ste','x') });
     this.view=innerWidth<960?'top':'tv'; this.setView(this.view);
   },
   focus(){ return this.state!=='off'&&this.visible },
   setMode(m){
-    if(m!=='online'&&this.net){ const g=this.net==='guest'; Online.stop(); this.net=null; if(g){ this.fresh(); if(this.state!=='off') this.enter() } }   // ospite che esce: partita sua, da capo
+    if(m!=='online'&&this.net){ const g=this.net==='guest'; Online.stop(); this.net=null; if(g){ Remote.close(); this.fresh(); if(this.state!=='off') this.enter() } }   // ospite che esce: partita sua, da capo (e stanza sua)
     if(m==='online'&&!this.net){ this.net='host'; Online.host() }
     this.mode=m; document.querySelectorAll('#match [data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
-    if(m==='phone') Remote.open(); this.phones() },
+    this.room(); this.phones() },
+  // Keys / Phones (prompt 27). Online: decide chi ha creato la stanza e vale per tutti e due; l'ospite chiede, il padrone cambia e lo manda nelle posizioni
+  setVia(v,net){ if(this.net==='guest'&&!net){ Online.pub('up','C|via:'+v); return }
+    this.via=v==='phone'?'phone':'keys'; document.querySelectorAll('#match [data-via]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.via===this.via));
+    this.room(); this.phones() },
+  // stanza dei telefoni: aperta con Phones; con Keys chiusa (i telefoni non comandano più), tranne in Online dove serve alla partita
+  room(){ if(this.net) return; if(this.via==='phone') Remote.open(); else if(Remote.opened) Remote.close() },
   // link d'invito (main.js): questa pagina entra nella stanza di un altro computer
   join(code,b){ if(this.net) Online.stop(); this.net='guest'; this.mode='online'; document.querySelectorAll('#match [data-mode]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.mode==='online'));
     Online.guest(code,b); this.phones() },
   setView(v){ this.view=v; document.querySelectorAll('#match [data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v)) },
   sync(){ const ph=innerWidth<960;
-    document.getElementById('touchpad').hidden=!(ph&&this.mode!=='phone'&&this.state!=='off');
+    // leve visibili sul telefono con Keyboard (prompt 27 b); 2 players: due gruppi, A a sinistra e B a destra, con la lettera davanti
+    const tp=document.getElementById('touchpad'), two=this.mode==='two', lv=ph&&this.via!=='phone'&&this.state!=='off';
+    if(tp.hidden!==!lv&&!lv) for(const t of ['A','B']) Object.assign(this.levers[t],{gas:0,ste:0});
+    tp.hidden=!lv; if(lv) document.getElementById('match').classList.remove('fs-idle');   // a schermo intero i comandi tornano su con le leve
+    tp.querySelectorAll('.lvset').forEach(g=>{ g.hidden=g.dataset.t==='B'&&!two;
+      g.querySelector('.gas b').textContent=(two?g.dataset.t+' · ':'')+'Drive'; g.querySelector('.ste b').textContent=(two?g.dataset.t+' · ':'')+'Steer' });
     const AR='<b class="kar">← ↑ → ↓</b>';   // frecce: Autoscape non le ha → font di riserva in grassetto, asta spessa come W A S D (prompt 33)
-    const k=document.getElementById('keys'); if(k) k.innerHTML=this.mode==='two'?'A  W A S D   ·   B  '+AR:this.mode==='bot'||this.mode==='online'?(ph?'':'W A S D  /  '+AR):'';
+    const k=document.getElementById('keys'); if(k) k.innerHTML=this.via==='phone'?'':this.mode==='two'?'A  W A S D   ·   B  '+AR:ph?'':'W A S D  /  '+AR;
     this.btn() },
-  btn(){ const s=this.state, b=document.getElementById('startBtn');
+  btn(){ const s=this.state, b=document.getElementById('startTxt');
     b.textContent=s==='over'?'Play again':s==='playing'?(this.paused?'Resume':'Pause'):s==='ready'?'Start':s==='ended'||s==='finale'?'Skip':'…';
     document.getElementById('match').classList.toggle('playing',s==='playing'&&!this.paused);
     // Phones: i due QR grandi e centrati solo prima di cominciare (e a fine partita); durante il gioco spariscono
     // prima di cominciare, con i due telefoni collegati da QR_HIDE s (qrOff), si vede il campo e si provano i robot
     // anche a fine partita (over) i QR tornano solo se un telefono non è collegato
-    document.getElementById('qrPanel').hidden=!((this.mode==='phone'||this.mode==='online')&&(s==='ready'||s==='over')&&!this.qrOff) },
+    // Online con Keys: pannello senza QR, solo la riga dell'invito, finché l'amico non arriva
+    document.getElementById('qrPanel').hidden=!((this.via==='phone'||this.mode==='online')&&(s==='ready'||s==='over')&&!this.qrOff) },
   startBtn(){ if(this.state==='off') return; Snd.init();
     if(this.net==='guest'){ Online.pub('up','C|btn'); return }   // online: il pulsante dell'ospite lo preme il padrone
     if(this.state==='ready') this.glide();
@@ -187,13 +202,14 @@ export const Game={
   /* ---------- comandi ---------- */
   input(R){
     const t=R.t, K=this.keys, tm=now(); let c=null;
-    if(this.state==='countdown'||this.state==='goal'||this.state==='extra'||this.state==='reset'||this.state==='finale'||(this.state==='over'&&this.mode!=='phone'&&this.mode!=='online')||this.state==='ended'||this.paused){ R.cl=R.cr=0; R.ai=null; return }   // bot: memoria azzerata a ogni ripresa; Phones: a fine partita (over) i robot si guidano dal telefono come prima di Start
-    if((this.mode==='phone'||this.mode==='online')&&Remote.connected(t)) c=R.remote&&tm-R.cmdT<1?R.remote:[0,0];
-    // online: A = tastiera di questo computer, B = tastiera dell'ospite (ferma dopo 1 s senza notizie, come il telecomando)
-    else if(this.mode==='online'){ if(t==='A'){ c=this.localSpeeds(); if(c[0]||c[1]) Online.setCtl('A','k') } else c=R.key&&tm-R.keyT<1?R.key:[0,0] }
-    else if(t==='A'&&this.mode!=='phone'){ c=this.mode==='two'?keySpeeds(K.w,K.s,K.a,K.d):
+    if(this.state==='countdown'||this.state==='goal'||this.state==='extra'||this.state==='reset'||this.state==='finale'||(this.state==='over'&&this.via!=='phone'&&this.mode!=='online')||this.state==='ended'||this.paused){ R.cl=R.cr=0; R.ai=null; return }   // bot: memoria azzerata a ogni ripresa; Phones: a fine partita (over) i robot si guidano dal telefono come prima di Start
+    // Phones (prompt 27): i giocatori solo col telefono (fermi finché non è collegato), il bot di Vs bot gioca da solo
+    if(this.via==='phone'){ c=t==='B'&&this.mode==='bot'?this.ai(R,this.state==='playing'):Remote.connected(t)&&R.remote&&tm-R.cmdT<1?R.remote:[0,0] }
+    // online con Keys: A = tastiera di questo computer, B = tastiera dell'ospite (ferma dopo 1 s senza notizie, come il telecomando)
+    else if(this.mode==='online') c=t==='A'?this.localSpeeds():R.key&&tm-R.keyT<1?R.key:[0,0];
+    else if(t==='A'){ c=this.mode==='two'?(K.w||K.s||K.a||K.d?keySpeeds(K.w,K.s,K.a,K.d):leverSpeeds(this.levers.A.gas,this.levers.A.ste)):
         (K.w||K.s||K.a||K.d||K.ArrowUp||K.ArrowDown||K.ArrowLeft||K.ArrowRight)?keySpeeds(K.w||K.ArrowUp,K.s||K.ArrowDown,K.a||K.ArrowLeft,K.d||K.ArrowRight):leverSpeeds(this.lever.gas,this.lever.ste) }
-    else if(t==='B'&&this.mode==='two') c=keySpeeds(K.ArrowUp,K.ArrowDown,K.ArrowLeft,K.ArrowRight);
+    else if(t==='B'&&this.mode==='two') c=K.ArrowUp||K.ArrowDown||K.ArrowLeft||K.ArrowRight?keySpeeds(K.ArrowUp,K.ArrowDown,K.ArrowLeft,K.ArrowRight):leverSpeeds(this.levers.B.gas,this.levers.B.ste);
     else c=this.ai(R,this.state==='playing');
     const [l,r]=firmware(c[0],c[1]); R.cl=l; R.cr=r },
   // bot: gioca la palla, non l'avversario (stessa fisica e stessa velocità massima della tastiera, 0,8 → 83).
