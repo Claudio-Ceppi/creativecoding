@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LL Autoscape Straight Var — Specimen</title>
+<meta name="description" content="LL Autoscape Straight Var by Lineto: a monospaced variable typeface, wght 50–140. Digital specimen with a robot that plays football.">
+<meta name="theme-color" content="#F54128">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%23F54128%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%229%22/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/AutoscapeStraightVar.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{"imports":{"three":"./libs/three.module.min.js"}}</script>
+</head>
+<body>
+<noscript><p class="noscript">This specimen needs JavaScript.</p></noscript>
+
+<header id="head" class="head g12">
+  <a class="logo" href="#intro">LL Autoscape</a>
+  <nav class="nav" aria-label="Chapters"><a href="#history">History</a><a href="#trial">Trial</a><a href="#glyphs">Glyphs</a><a href="#match">Play</a></nav>
+  <button id="soundBtn" class="snd" aria-pressed="false">Sound off</button>
+  <a class="buy" href="https://lineto.com/typefaces/autoscape" target="_blank" rel="noopener">Get font →</a>
+</header>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<main>
+<!-- ============ APERTURA ============ -->
+<section id="intro" class="sec t-orange" data-theme="orange">
+  <div class="credits g12">
+    <ul class="cA"><li>Straight Var</li><li>Round Var</li><li>Monospaced sans</li><li>Lineto Typefaces</li><li>www.lineto.com</li><li>2027 Specimen</li></ul>
+    <ul class="cL"><li>Font by</li><li>Originally released by</li><li>Based on a design by</li><li>Font engineering by</li><li>Designed by</li><li>School and course</li></ul>
+    <ul class="cN"><li>Minjong Kim</li><li>Lineto</li><li>Cornel Windlin</li><li>Alphabet Berlin</li><li>Luca Mazzola &amp; Claudio Ceppi</li><li>SUPSI BA Visual Communication</li></ul>
+    <ul class="cY"><li>2024</li><li>1998</li><li>1996</li></ul>
+  </div>
+  <h1 class="sr">LL Autoscape Straight Var</h1>
+  <div class="titlewrap"><svg id="heroWord" aria-hidden="true"></svg></div>
+</section>
+
+<!-- ============ HISTORY ============ -->
+<section id="history" class="sec t-orange" data-theme="orange">
+  <div class="g12 hist">
+    <div class="hcol c1-4"><h2 class="lab">1987 — 1999</h2>
+      <p>LL Autoscape grew out of a monospaced bitmap tracing. In 1987 Andrew Welch, with Carl Osterwald, Stephen Gilardi and William Johnston, traced the 9‑point screen rendering of Susan Kare's Monaco, the typeface of the early Macintosh and of code.</p>
+      <p>Cornel Windlin kept it for its blunt, mechanical character. Lineto released it in 1998; in 1999 it carried the graphics of the Zurich exhibition <i>Die Schweizer Autobahn</i> and Nicolas Faure's book <i>Autoland. Pictures from Switzerland</i>.</p></div>
+    <div class="hcol c5-8"><h2 class="lab">2024</h2>
+      <p>When the magazine <i>Another Man</i> chose it for its masthead, Minjong Kim redrew every character from scratch, keeping the strict monospaced construction and adding small optical corrections: a hint of contrast, squarish dots, cleaner letterforms.</p>
+      <p>He then built Light and Bold masters, setting the end points of the curves with a calculator. The result is one variable axis, wght 50 to 140, in a Straight and a Round version.</p></div>
+    <div class="hcol c9-12"><h2 class="lab">Designers</h2>
+      <p>Minjong Kim (*1994), Hongik University, Seoul; MA Type Design, ECAL, Lausanne. At Lineto since 2023.</p>
+      <p>Cornel Windlin (*1964) founded Lineto with Stephan Müller in 1993.</p>
+      <h2 class="lab">Credits</h2>
+      <p>Designed by Minjong Kim / Lineto (2024), based on a design by Cornel Windlin (1996). Originally released by Lineto in 1998. Font engineering and mastering by Alphabet, Berlin.</p></div>
+  </div>
+</section>
+
+<!-- passaggio arancio → nero -->
+<section id="wipe1" class="sec t-orange wipezone pin" data-theme="orange" data-wipe="#000" data-dir="1" data-title="Trial" style="--len:230vh"><div class="stick"></div></section>
+
+<!-- ============ TRIAL (peso, tracking, corpo, testo) ============ -->
+<section id="trial" class="sec t-black" data-theme="black">
+  <div class="g12 ctl">
+    <div class="mod c1-3 wmod"><span class="mlab mhead">Weight<span class="sty" role="group" aria-label="Style"></span></span>
+      <label class="slider"><span>50</span><input id="wW" type="range" min="50" max="140" step="1" value="114" aria-label="Weight"><span>140</span></label></div>
+    <div class="mod c4"><span class="mlab">&nbsp;</span><div class="va" aria-hidden="true"><b>VA</b><svg viewBox="0 0 44 10"><path d="M1 5H43M6 1L1 5L6 9M38 1L43 5L38 9"/></svg></div></div>
+    <div class="mod c5-6"><span class="mlab">Tracking</span><div class="stepper" data-k="tr"><div class="side"><button data-d="10" aria-label="Tracking +10"><svg viewBox="0 0 14 8"><path d="M1 7L7 1L13 7"/></svg></button><button data-d="-10" aria-label="Tracking −10"><svg viewBox="0 0 14 8"><path d="M1 1L7 7L13 1"/></svg></button></div><output id="wTr">0</output><div class="side r"><span class="ph" aria-hidden="true"></span><button class="dd" aria-haspopup="listbox" aria-label="Choose a value"><svg viewBox="0 0 14 8"><path d="M1 1L7 7L13 1"/></svg></button></div></div></div>
+    <div class="mod c7-8"><span class="mlab">Leading</span><div class="stepper" data-k="lh"><div class="side"><button data-d="10" aria-label="Leading +10"><svg viewBox="0 0 14 8"><path d="M1 7L7 1L13 7"/></svg></button><button data-d="-10" aria-label="Leading −10"><svg viewBox="0 0 14 8"><path d="M1 1L7 7L13 1"/></svg></button></div><output id="wLh">100</output><div class="side r"><span class="ph" aria-hidden="true"></span><button class="dd" aria-haspopup="listbox" aria-label="Choose a value"><svg viewBox="0 0 14 8"><path d="M1 1L7 7L13 1"/></svg></button></div></div></div>
+    <div class="mod c9-10"><span class="mlab">Size</span><div class="stepper" data-k="sz"><div class="side"><button data-d="1" aria-label="Bigger"><svg viewBox="0 0 14 8"><path d="M1 7L7 1L13 7"/></svg></button><button data-d="-1" aria-label="Smaller"><svg viewBox="0 0 14 8"><path d="M1 1L7 7L13 1"/></svg></button></div><output id="wSz">200</output><div class="side r"><span class="ph" aria-hidden="true"></span><button class="dd" aria-haspopup="listbox" aria-label="Choose a value"><svg viewBox="0 0 14 8"><path d="M1 1L7 7L13 1"/></svg></button></div></div></div>
+    <div class="mod c11-12 hmod"><span class="mlab">&nbsp;</span><button class="hand" id="handBtn" aria-pressed="false"><span class="dot"></span><span class="lbl">Pinch off</span></button><span class="hmsg" id="handMsg" role="status" aria-live="polite"></span><canvas id="handCv" aria-hidden="true"></canvas></div>
+  </div>
+  <div class="g12"><div id="wText" class="wtext c1-12" contenteditable="true" spellcheck="false">The pitch is set and the robots are warming up. It is <span id="wNow">20:45</span> <span id="wPlace">in Zurich</span> and the match is about to begin. </div></div>
+</section>
+
+<!-- ============ SPECIMEN: box come la scheda Specimen di Lineto (prompt 15) ============ -->
+<section id="specimen" class="sec t-black" data-theme="black">
+  <div class="g12 spec">
+    <!-- 1 · lettera grande + testo -->
+    <div class="bx b-or bxA c1-6" aria-hidden="true"><span>A</span></div>
+    <div class="bx b-wh bxT c7-12">
+      <p>Autoscape grew out of a monospaced bitmap. Every character takes the same space, like a line of code in an editor or a value on a serial monitor. Columns stay put, numbers stay aligned, nothing shifts when a digit changes, and a screen full of readings is read at a glance.</p></div>
+    <!-- 2 · box largo, quattro paragrafi a pesi in gradiente -->
+    <div class="bx b-gr bxC c1-12">
+      <div style="--w:50"><p>Every glyph sits in a cell 640 units wide. An i and a W take the same space, so text behaves like data: it can be counted, indexed and lined up in columns without measuring a single letter. A cursor moves one cell at a time, a table of sensor readings stays square and a row of twenty characters keeps its length, whatever it says.</p></div>
+      <div style="--w:80"><p>One file holds the whole range from 50 to 140. Weight stops being a choice between styles and becomes a number between two limits, the kind of value a program sets in a single line. On this page the mouse, a hand in front of the camera or a ball on the pitch can turn it, and the text answers at once, letter by letter, without ever changing its width.</p></div>
+      <div style="--w:110"><p>The design traces back to a screen font drawn pixel by pixel. The same grid of squares returns in the LED matrix of a micro:bit and in the black and white squares of an AprilTag. Straight strokes and clean corners keep that origin in sight: the letters still feel built from units, as if each one had been set by hand on a small board of lights.</p></div>
+      <div style="--w:140"><p>People read letters, machines read patterns. A typeface built on a strict grid sits between the two: clear enough for the eye, orderly enough to feel at home next to code and circuits. In a robot match both readers watch the same pitch: a camera follows the tags and the ball, while the crowd follows names, score and clock set in the same cells.</p></div>
+    </div>
+    <!-- 3 · due scritte piccole -->
+    <div class="bx b-or bxS c1-6" style="--w:140">Same width. Any weight.</div>
+    <div class="bx b-wh bxS c7-12" style="--w:50">From bitmap to robot.</div>
+    <!-- 4 · lista (un terzo) + maiuscole grandi -->
+    <div class="bx b-wh bxL c1-4"><ol>
+      <li>Bitmap</li><li>Fixed pitch</li><li>Variable axis</li><li>Serial port</li><li>Baud rate</li><li>Firmware</li>
+      <li>Motor driver</li><li>Duty cycle</li><li>LED matrix</li><li>Line sensor</li><li>Tag detection</li><li>Frame rate</li></ol></div>
+    <div class="bx b-or bxW c5-12"><p><span>ONE CELL,</span> <span>ONE CHARACTER</span></p></div>
+    <!-- 5 · tempi a pesi diversi -->
+    <div class="bx b-or bxS c1-4" style="--w:50">01'30"00</div>
+    <div class="bx b-or bxS c5-8" style="--w:100">00'03"00</div>
+    <div class="bx b-or bxS c9-12" style="--w:140">02'30"00</div>
+  </div>
+</section>
+
+<!-- passaggio nero → bianco -->
+<section id="wipe2" class="sec t-black wipezone pin" data-theme="black" data-wipe="#fff" data-dir="-1" data-title="Glyphs" style="--len:230vh"><div class="stick"></div></section>
+
+<!-- ============ GLYPHS ============ -->
+<section id="glyphs" class="sec t-white" data-theme="white">
+  <div class="g12 tabs" role="tablist"><button role="tab" class="c1" data-tab="glyphs" aria-selected="true">Glyphs</button><button role="tab" class="c2" data-tab="features" aria-selected="false">Features</button><button role="tab" class="c3" data-tab="technical" aria-selected="false">Technical</button></div>
+  <div class="g12 gt">
+    <aside class="gleft c1-5">
+      <svg id="gBig" aria-label="Selected glyph with metric lines"></svg>
+      <div class="gctl">
+        <div class="mod"><span class="mlab mhead">Weight<span class="sty" role="group" aria-label="Style"></span></span><label class="slider"><span>50</span><input id="gW" type="range" min="50" max="140" value="114" aria-label="Weight"><span>140</span></label></div>
+        <div class="mod"><span class="mlab">Tracking</span><div class="stepper" data-k="gtr"><div class="side"><button data-d="10" aria-label="Tracking +10"><svg viewBox="0 0 14 8"><path d="M1 7L7 1L13 7"/></svg></button><button data-d="-10" aria-label="Tracking −10"><svg viewBox="0 0 14 8"><path d="M1 1L7 7L13 1"/></svg></button></div><output id="gTr">0</output><div class="side r"><span class="ph" aria-hidden="true"></span><button class="dd" aria-haspopup="listbox" aria-label="Choose a value"><svg viewBox="0 0 14 8"><path d="M1 1L7 7L13 1"/></svg></button></div></div></div>
+      </div>
+      <dl class="ginfo" id="gInfo"></dl>
+    </aside>
+    <div class="gright c6-12">
+      <div class="pane" id="pGlyphs" role="tabpanel"></div>
+      <div class="pane" id="pFeatures" role="tabpanel" hidden></div>
+      <div class="pane" id="pTechnical" role="tabpanel" hidden></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLAY: corsa → tunnel → stadio → partita ============ -->
+<section id="match" class="sec t-field is-run" data-theme="field">
+  <div class="hud">
+    <div class="runhud"><span id="runHint" class="hint">Scroll</span></div>
+    <div class="gamehud">
+      <div class="top g12"><div id="score" class="sc"></div><div id="clock" class="clock"><span>01:30</span></div><div id="replayHud" class="rph"><span id="rpTitle"></span><i><u id="rpLine"></u></i><span id="rpSub"></span></div></div>
+      <div class="pctl g12">
+        <button class="go c1-2" id="startBtn">Start</button>
+        <div class="seg c3-6" role="group" aria-label="Players"><button data-mode="bot" aria-pressed="true">vs bot</button><button data-mode="two" aria-pressed="false">2 players</button><button data-mode="phone" aria-pressed="false">Phones</button></div>
+        <div class="seg c7-8" role="group" aria-label="Camera"><button data-view="tv" aria-pressed="true">TV</button><button data-view="top" aria-pressed="false">Top</button></div>
+        <div class="fsw" id="fsWrap" hidden><button class="fsb" id="fsBtn" aria-label="Full screen"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-in" d="M6.5 6.5L1.5 1.5M1.5 5.5V1.5H5.5M9.5 6.5L14.5 1.5M10.5 1.5H14.5V5.5M6.5 9.5L1.5 14.5M1.5 10.5V14.5H5.5M9.5 9.5L14.5 14.5M14.5 10.5V14.5H10.5"/><path class="i-out" d="M1.5 1.5L6.5 6.5M2.5 6.5H6.5V2.5M14.5 1.5L9.5 6.5M13.5 6.5H9.5V2.5M1.5 14.5L6.5 9.5M2.5 9.5H6.5V13.5M14.5 14.5L9.5 9.5M13.5 9.5H9.5V13.5"/></svg></button><span class="fsmsg" id="fsMsg">Press Esc to exit full screen</span></div>
+        <span class="keys c9-12" id="keys"></span>
+      </div>
+      <div class="qr" id="qrPanel" hidden>
+        <div class="qrc"><canvas id="qrA"></canvas><span>Robot A <i id="qrAst"></i></span></div>
+        <div class="qrc"><canvas id="qrB"></canvas><span>Robot B <i id="qrBst"></i></span></div>
+        <p id="qrNote" hidden></p>
+      </div>
+      <div class="touchpad" id="touchpad" hidden><div class="tz" id="tzGas"><i></i></div><div class="tz" id="tzSte"><i></i></div></div>
+    </div>
+    <canvas id="band"></canvas>
+    <svg id="cardSvg" aria-hidden="true"></svg>
+  </div>
+</section>
+
+<!-- ============ CREDITI ============ -->
+<section id="credits" class="sec t-orange" data-theme="orange">
+  <div class="g12 cred">
+    <div class="c1-3"><span class="lab">Font</span><p>LL Autoscape Straight Var<br>wght 50–140</p></div>
+    <div class="c4-6"><span class="lab">Design</span><p>Minjong Kim, 2024<br>after Cornel Windlin, 1996</p></div>
+    <div class="c7-9"><span class="lab">Foundry</span><p><a href="https://lineto.com/typefaces/autoscape" target="_blank" rel="noopener">Lineto</a></p></div>
+    <div class="c10-12"><span class="lab">Specimen by</span><p>Luca Mazzola &amp; Claudio Ceppi<br>SUPSI BA Visual Communication</p></div>
+  </div>
+</section>
+</main>
+
+<div id="fps" hidden></div>
+<script src="glyphs.js"></script>
+<script src="libs/lenis.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

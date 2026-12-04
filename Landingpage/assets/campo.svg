@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Livello_1" data-name="Livello 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700.79 1700.79">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #2b2b2b;
+      }
+
+      .cls-2 {
+        stroke: #4d4c4c;
+      }
+
+      .cls-2, .cls-3 {
+        fill: none;
+        stroke-miterlimit: 10;
+        stroke-width: 2px;
+      }
+
+      .cls-3 {
+        stroke: #fff;
+      }
+    </style>
+  </defs>
+  <rect class="cls-1" x="-.53" y=".47" width="1700.79" height="1700.79"/>
+  <line class="cls-3" x1="850.39" y1="957.14" x2="850.39" y2="743.65"/>
+  <line class="cls-3" x1="957.14" y1="850.39" x2="743.65" y2="850.39"/>
+  <circle class="cls-2" cx="850.39" cy="850.39" r="106.74"/>
+  <line class="cls-2" x1="379.24" y1="127.14" x2="1321.55" y2="127.14"/>
+  <line class="cls-2" x1="1664.35" y1="957.6" x2="1664.35" y2="743.18"/>
+  <line class="cls-2" x1="1573.64" y1="1321.55" x2="1573.64" y2="379.24"/>
+  <line class="cls-2" x1="127.16" y1="1321.55" x2="127.16" y2="379.24"/>
+  <circle class="cls-2" cx="850.39" cy="850.39" r="511.84"/>
+  <line class="cls-2" x1="126.27" y1="850.39" x2="1574.65" y2="850.39"/>
+  <line class="cls-2" x1="126.27" y1="1212.09" x2="1574.65" y2="1212.09"/>
+  <line class="cls-2" x1="126.27" y1="488.77" x2="1574.65" y2="488.77"/>
+  <line class="cls-2" x1="850.39" y1="1574.58" x2="850.39" y2="126.21"/>
+  <line class="cls-2" x1="1212.09" y1="1574.58" x2="1212.09" y2="126.21"/>
+  <line class="cls-2" x1="488.51" y1="1574.58" x2="488.51" y2="126.21"/>
+  <polyline class="cls-2" points="1490.43 209.36 850.39 849.4 1491.44 1490.44"/>
+  <polyline class="cls-2" points="210.42 209.36 850.46 849.4 209.41 1490.44"/>
+  <line class="cls-3" x1="850.39" y1="958.14" x2="850.39" y2="742.66"/>
+  <line class="cls-3" x1="958.13" y1="850.4" x2="742.65" y2="850.4"/>
+  <polyline class="cls-3" points="1211.11 127.16 1406.97 127.16 1573.63 293.81 1573.63 489.77"/>
+  <polyline class="cls-3" points="489.5 127.16 293.82 127.16 127.16 293.81 127.16 489.77"/>
+  <polyline class="cls-3" points="1664.35 744.67 1664.35 652.97 1572.65 652.97"/>
+  <polyline class="cls-3" points="1664.35 956.11 1664.35 1047.81 1572.65 1047.81"/>
+  <line class="cls-2" x1="1321.55" y1="1573.65" x2="379.24" y2="1573.65"/>
+  <polyline class="cls-3" points="489.5 1573.64 293.82 1573.64 127.16 1406.99 127.16 1211.08"/>
+  <polyline class="cls-3" points="1211.12 1573.64 1406.97 1573.64 1573.63 1406.99 1573.63 1211.09"/>
+  <line class="cls-2" x1="36.44" y1="957.6" x2="36.44" y2="743.18"/>
+  <polyline class="cls-3" points="36.44 744.67 36.44 652.97 128.14 652.97"/>
+  <polyline class="cls-3" points="36.44 956.11 36.44 1047.81 128.14 1047.81"/>
+</svg>
