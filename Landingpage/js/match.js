@@ -189,7 +189,8 @@ export const Match={
     for(const g of this.glyphs){ const dz=R.z-g.z, k=sm(1.6,.15,dz), w=Math.round(lerp(50,140,k)/5)*5;
       if(g.fly<0&&(this.path||R.z<g.z-.03||mob&&R.z-BODY.front-g.z<RUN_MOB_LEAD)) g.fly=0;
       if(g.fly>=0){ g.fly=Math.min(1,g.fly+dt/.55) } const ww=g.fly>=0?140:w;
-      if(ww!==g.w){ g.w=ww; if(g.mesh) g.grp.remove(g.mesh); g.mesh=new THREE.Mesh(this.geo(g.c,ww),this.mat); g.mesh.castShadow=true; g.grp.add(g.mesh) }
+      if(ww!==g.w){ g.w=ww; if(g.mesh) g.grp.remove(g.mesh); g.mesh=new THREE.Mesh(this.geo(g.c,ww),this.mat); g.grp.add(g.mesh) }
+      g.mesh.castShadow=g.fly<1;   // lettera arrivata nella scritta "Autoscape" sulla facciata: niente ombra (a terra e in volo sì)
       if(g.fly>=0){ const e=easeIO(g.fly), sx=-1.2+g.i*(2.4/9), tx=sx, tz=ST.outer+.05, ty=this.std.signY, s=lerp(1,this.signScale,e);
         g.grp.position.set(lerp(g.x,tx,e),lerp(0,ty,e)+Math.sin(Math.PI*e)*.9,lerp(g.z,tz,e)); g.grp.scale.setScalar(s); g.grp.rotation.y=Math.sin(Math.PI*e)*.6 }
       else { g.grp.position.set(g.x,0,g.z); g.grp.scale.setScalar(1); g.grp.rotation.y=0 } }
