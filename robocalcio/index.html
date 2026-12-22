@@ -118,6 +118,9 @@ svg text{white-space:pre;font-kerning:normal;font-feature-settings:"kern" 1}
 #panel h3+#status{margin-top:0}
 #panel details.sec+h3{border-top:1px solid #2a2a2a;padding-top:14px;margin-top:0}
 #detBox{border:1px solid #333;border-radius:6px;padding:8px 10px;margin:6px 0 2px;background:#1b1b1b}
+/* pannello fermo: spazio già riservato per i testi che cambiano più volte al secondo (UI.hold li fa solo crescere) */
+#kickStat{min-height:calc(3 * 1.4em)}
+#tA,#tB{min-height:calc(4 * 1.45em)}
 #detBox .dr{display:grid;grid-template-columns:14px 92px 1fr;gap:4px 8px;align-items:start;padding:3px 0}
 #detBox .dot{width:12px;height:12px;border-radius:50%;background:#555;margin-top:2px}
 #detBox .dot.ok{background:#2ecc71;box-shadow:0 0 6px #2ecc71}
@@ -232,6 +235,9 @@ html.picking,html.picking *{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http
   <div class="hint" id="calHint">A mano: clicca i 4 angoli alto‑sx → alto‑dx → basso‑dx → basso‑sx, dove si incrocerebbero i lati.</div>
   <div class="row btns"><button id="bRot90" title="cambia quali lati del campo sono le porte">Ruota porte 90°</button><button id="bFlip">Inverti porte</button><button id="bCalReset">Reset</button></div>
   <div class="row"><label><input type="checkbox" id="cFieldTrack"> segui il campo se si sposta</label></div>
+  <div class="row"><label class="vl" title="dal tavolo all'obiettivo, col metro; 0 = stimata dal tag">Altezza camera (cm)</label><input type="number" id="nCamH" min="0" max="400" step="0.5"></div>
+  <div class="row"><label class="vl" title="sposta il contorno verde sul robot A vero (overlay debug), cm">Contorno A</label><label>avanti</label><input type="number" id="nRobAf" min="-5" max="5" step="0.1"> <label>destra</label><input type="number" id="nRobAr" min="-5" max="5" step="0.1"></div>
+  <div class="row"><label class="vl" title="sposta il contorno azzurro sul robot B vero (overlay debug), cm">Contorno B</label><label>avanti</label><input type="number" id="nRobBf" min="-5" max="5" step="0.1"> <label>destra</label><input type="number" id="nRobBr" min="-5" max="5" step="0.1"></div>
   </details>
 
   <details class="sec" id="secAudio" open><summary>Audio</summary>
@@ -313,7 +319,7 @@ html.picking,html.picking *{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http
     <option value="ARUCO">ArUco originale 5×5</option></select></div>
   <div class="row"><label class="vl">ID</label><label>A</label><input type="number" id="nIdA" min="0"> <label>B</label><input type="number" id="nIdB" min="0"></div>
   <div class="row"><label class="vl">Rotazione</label><label>A</label><input type="number" id="nRotA" step="1"> <label>B</label><input type="number" id="nRotB" step="1"></div>
-  <div class="row btns"><button id="bNorth">0° = nord adesso</button><button id="bBodyReset">Reimposta sagome</button></div>
+  <div class="row btns"><button id="bNorth">0° = nord adesso</button></div>
   <div class="hint">Prima di "0° = nord": tutti e due i robot con il davanti verso l'alto del campo.</div>
   <h4>Palla</h4>
   <div class="row"><label class="vl">Tinta</label><span id="swatch" role="button" title="Pipetta: clicca qui, poi sulla palla nella camera"></span><input type="number" id="nHue" min="0" max="360"> <label>±</label><input type="number" id="nHueTol" min="2" max="60"></div>
@@ -393,7 +399,7 @@ const CONFIG = {
   goalCelebration: 5.2,          // secondi di animazione GOOOOOAL (il risultato esce a destra, GOOOOOAL entra da sinistra lettera per lettera, salta, esce a destra, il nuovo risultato entra da sinistra)
   specStep: 1.2,                 // secondi per ogni coppia di caratteri dello specimen (lettere A–Z, poi caratteri speciali, in ciclo)
   // sagoma dei robot (possesso al tocco, mani): vedi Body
-  body: { defaultR: 6.5, tagCm: 6, maxArea: 420, rate: .05, diff: 34, ringIn: 1.5, ringOut: 8, handFrac: .1, handHold: .8,
+  body: { defaultR: 6.5, tagCm: 6, maxArea: 420, rate: .05, diff: 34, ringIn: 3, ringOut: 8, handFrac: .1, handHold: .8,
           minLearn: 40, liftK: 1.12, stepCm: .6, maxSpeed: 120, simR: 3.3, simBallR: 1.08, ballR: 2 },
   // PALLA = SOLO IL CERCHIO (Cam.findBall): filtro a cerchio grande come la palla (raggio della pipetta S.ballRcm) sulla
   // probabilità del colore; punteggio = colore dentro − colore nell'anello. trackMin = punteggio che basta vicino alla
@@ -410,9 +416,31 @@ const CONFIG = {
   // ≥ minT s; la TIENE finché resta attaccata / a portata (≤ keepCm), ferma o spinta; non vista: la tiene lostHold s.
   poss: { fresh: .25, minT: .08, keepCm: 2.2, lostHold: 1.5 },
   // box RUN (AVG speed / Distance / Wall hits): velocità media = distanza ÷ tempo di gioco misurato (avgMin = secondi minimi
-  // prima di mostrarla, maxGap = buco massimo tra due fotogrammi contato come tempo); colpo al bordo se la sagoma arriva a
-  // wallCm dalla linea laterale (porte escluse), si riconta dopo essersi staccata di wallOff cm
-  run: { avgMin: 1, maxGap: .5, wallCm: .8, wallOff: 3 },
+  // prima di mostrarla, maxGap = buco massimo tra due fotogrammi contato come tempo).
+  // Wall hits: l'impronta vera del robot (CONFIG.robot) arriva entro wallCm dal muro (lati, angoli smussati, porte rientranti);
+  // si riconta dopo essersi staccata di wallOff cm
+  run: { avgMin: 1, maxGap: .5, wallCm: .5, wallOff: 2 },
+  // Robot Keyestudio KS4036F misurato sul modello 3D 1:1 (99 × 78 mm; 112,5 mm con le forcelle in MDF che sporgono 13,5 mm).
+  // Sistema del robot con origine nel CENTRO DEL TAG visto dall'alto: f = avanti (cm), r = destra (cm). Vedi Robot.
+  robot: {
+    tagH: 5.21,           // faccia superiore della piastra del tag, cm dal tavolo
+    tagCm: 4.4,           // lato del quadrato nero del tag (piastra bianca 5,5 cm): serve solo a stimare l'altezza della camera
+    axle: [.825, .1],     // centro tra le due ruote (asse di rotazione), rispetto al centro del tag
+    // contorno completo visto dall'alto [f, r, h]; h = altezza della parte più alta in quel punto (cm), per disegnarlo come lo vede la camera
+    body: [8.475,-3,1.39, 8.475,-2.5,1.39, 6.075,-2.5,1.55, 6.225,-2.3,1.59, 6.375,-2.3,1.55, 6.475,-2,4.2, 7.025,-2,4.13, 7.025,-1.8,4.31,
+      7.125,-1.7,4.28, 7.025,-.8,4.38, 7.175,.1,1.55, 7.025,1,4.38, 7.025,1.4,4.43, 7.125,1.5,4.39, 7.025,2.2,4.06, 6.525,2.2,4.13, 6.525,2.35,1.59,
+      6.375,2.35,1.59, 6.125,2.65,1.59, 8.475,2.65,1.39, 8.425,3.25,1.39, 2.475,3.25,3.68, 2.475,3.85,2.15, 2.325,4,2.27, -.675,4,2.39,
+      -.825,3.85,2.27, -.825,3.25,3.68, -1.175,3.25,3.68, -1.225,3.65,3.68, -1.425,3.85,3.68, -2.625,3.85,3.68, -2.775,3.7,3.68, -2.725,-3.6,3.68,
+      -1.425,-3.65,3.68, -1.225,-3.45,3.68, -1.225,-3.15,3.68, -1.125,-3,3.68, -.825,-3,3.68, -.825,-3.65,2.28, -.675,-3.8,2.51, .675,-3.85,3.19,
+      2.325,-3.8,2.4, 2.475,-3.65,2.15, 2.475,-3,3.68, 3.875,-3,1.55, 3.875,-3.1,1.55, 8.375,-3.1,1.39],
+    // parti sotto 1,5 cm (dove arriva la palla, alta 1,3 cm): ruote, forcelle, sfera di appoggio, bordo della scheda [f, r]
+    low: [8.475,-3, 8.475,-2.5, 6.075,-2.5, 6.225,-2.3, 6.375,-2.3, 6.425,-2.05, 6.575,-1.95, 6.875,-1.4, 7.075,-.8, 7.175,.1, 6.975,1.4,
+      6.575,2.15, 6.125,2.65, 8.475,2.65, 8.425,3.25, 2.425,3.25, 2.475,3.85, 2.325,4, .925,4.05, -.675,4, -.825,3.85, -.775,3.25, -2.075,3.25,
+      -2.075,-3, -.825,-3, -.825,-3.65, -.675,-3.8, .725,-3.85, 2.325,-3.8, 2.475,-3.65, 2.475,-3, 3.875,-3, 3.875,-3.1, 8.375,-3.1],
+  },
+  // muri veri: stanno sulle linee del disegno (lati, angoli smussati, porte rientranti fino al fondo goalDepth).
+  // inset = lato interno dei muri rispetto alle linee, cm (+ = verso il centro del campo)
+  walls: { inset: 0 },
   commentGap: 2.6,
   // COMMENTO DAL VIVO: i momenti d'azione parlano subito con frasi già pronte (scritte dall'AI in anticipo, "magazzino",
   // oppure locali); l'AI in diretta solo per i momenti calmi, con al massimo aiMs di attesa (poi frase locale).
@@ -422,11 +450,11 @@ const CONFIG = {
   live: { aiMs: 1200, poolEvery: 20, poolMin: 1, idle: 2.5, after: .6, idleWait: 6,
     keys: ['goal','lead','equalizer','owngoal','shot','clash','steal','danger','miss','corner','midfield','dominate','struggle','time10','time30','time60','halftime','restart','start','endWin','endDraw','countdown'] },
   // momenti della partita per il commentatore (G.moments): isteresi della metà campo, zona d'angolo (frazione del campo)
-  // e secondi per dire "palla incastrata", distanza tra i centri dei robot per lo scontro (cm), velocità di un tiro (cm/s),
+  // e secondi per dire "palla incastrata", scontro = impronte vere dei robot entro clashGap cm (finito oltre clashOff cm), velocità di un tiro (cm/s),
   // pause minime tra due frasi dello stesso tipo (s)
   //   domShare = parte del possesso negli ultimi 20 s per dire che un giocatore domina · struggleS = secondi senza toccare
   //   la palla (mentre l'altro la tocca) per dire che è in difficoltà
-  comm: { halfHyst: .06, corner: .14, cornerS: 2.5, clashCm: 17, shotSpeed: 28, cdMid: 7, cdCorner: 12, cdClash: 8, cdShot: 5,
+  comm: { halfHyst: .06, corner: .14, cornerS: 2.5, clashGap: .5, clashOff: 2.5, shotSpeed: 28, cdMid: 7, cdCorner: 12, cdClash: 8, cdShot: 5,
           domShare: .72, cdDom: 18, struggleS: 16, cdStruggle: 20 },               // secondi minimi tra due battute normali
   // BANDA BIANCA (palco): nei momenti chiave il riquadro del risultato si allarga fino ai margini arancioni e copre tutto.
   // Movimento meccanico e preciso: accelera e frena senza rimbalzi, bordi agganciati ai pixel.
@@ -565,6 +593,10 @@ const DEFAULTS = {
   camRes: '1440', camSize: 1280, cropX: 0, cropY: 0, camRot: 0, camZoom: 1, camZoomHW: 0, camFocus: 'auto', camFocusDist: -1,
   // campo dalle linee bianche (whiteThr 0 = soglia automatica)
   whiteThr: 0, showWhite: false, goalTop: 0.3635, goalBottom: 0.6365, goalPast: 0.01, fieldFlip: false,
+  camHcm: 0,   // altezza della camera dal tavolo (cm, misurata); 0 = stimata dal lato del tag (Robot.camH)
+  // dove sta davvero il tag su ciascun robot rispetto al modello 3D (montaggio a mano): il contorno del robot si sposta
+  // di robXf cm in avanti e robXr cm a destra. Si regolano guardando l'overlay debug dell'anteprima.
+  robAf: 0, robAr: 0, robBf: 0, robBr: 0,
   // il campo rilevato viene seguito nel tempo (piccoli spostamenti di camera o tavolo); fieldOK = campo già calibrato
   fieldTrack: true, fieldOK: false,
   // calcio d'inizio
@@ -1276,9 +1308,14 @@ const G={
     const inCorner=b.vis&&(b.x<C.corner||b.x>1-C.corner)&&(b.y<C.corner||b.y>1-C.corner);
     if(inCorner){ ev.cornerT=ev.cornerT||T; if(T-ev.cornerT>C.cornerS&&!ev.cornerSaid&&ok('corner',C.cdCorner)){ ev.cornerSaid=true; Comm.say('corner',{},2) } }
     else { ev.cornerT=0; ev.cornerSaid=false }
-    // 3) i due robot si scontrano (centri più vicini di clashCm; in simulazione: i due cerchi si toccano)
-    if(P.A.vis&&P.B.vis){ const d=Math.hypot((P.A.x-P.B.x)*F.widthCm,(P.A.y-P.B.y)*F.heightCm), th=cam?C.clashCm:CONFIG.body.simR*2+1;
-      ev.robD=d; if(d<th&&!ev.touch){ ev.touch=true; (this.stats||{}).clash++; if(ok('clash',C.cdClash)) Comm.say('clash',{},2) } else if(d>th+5) ev.touch=false } else ev.robD=null;
+    // 3) i due robot si scontrano. Camera: le impronte vere (Robot.robotsGap, robot misurato a terra) arrivano entro clashGap cm;
+    //    finito quando si staccano di clashOff cm (uno scontro lungo = 1). Con una mano su un robot non comincia uno scontro
+    //    (li sta spostando qualcuno). Simulazione: i due cerchi si toccano, come prima.
+    const rg=cam?Robot.robotsGap():null;
+    if(cam?rg!=null:P.A.vis&&P.B.vis){
+      const d=cam?rg:Math.hypot((P.A.x-P.B.x)*F.widthCm,(P.A.y-P.B.y)*F.heightCm), th=cam?C.clashGap:CONFIG.body.simR*2+1, off=cam?C.clashOff:th+5;
+      const hand=cam&&['A','B'].some(t=>now()-Cam.handT[t]<CONFIG.body.handHold);
+      ev.robD=d; if(d<=th&&!ev.touch&&!hand){ ev.touch=true; (this.stats||{}).clash++; if(ok('clash',C.cdClash)) Comm.say('clash',{},2) } else if(d>=off) ev.touch=false } else ev.robD=null;
     // 4) tiro: palla veloce verso una porta, ancora lontana (il "pericolo" scatta quando arriva vicino)
     if(b.vis&&!this.danger&&Math.abs(ev.vx||0)>C.shotSpeed&&b.y>F.goalTop-.15&&b.y<F.goalBottom+.15){
       const side=ev.vx<0?'left':'right', far=side==='left'?b.x>F.goalLineLeft+.15:b.x<F.goalLineRight-.15;
@@ -1350,7 +1387,7 @@ const G={
     const b=P.ball, T=now(), PC=CONFIG.poss, cam=S.source==='camera', rb=cam&&Cam.raw.ball; let h=null;
     const fresh=cam?!!(rb&&!rb.hid&&T-rb.t<PC.fresh):b.vis, bx=cam&&fresh?rb.x:b.x, by=cam&&fresh?rb.y:b.y;   // rb.hid = coperta da un robot (posizione dedotta): conta come non vista
     const br=cam?(Number(S.ballRcm)>0?Number(S.ballRcm):Cam.ballRcm):CONFIG.body.simBallR, gap={A:99,B:99};
-    if(fresh){ this.ballSeenT=T; for(const t of ['A','B']){ const rp=cam&&Cam.raw[t]&&T-Cam.raw[t].t<.3?Cam.raw[t]:null; if(rp||(!cam&&P[t].vis)) gap[t]=Body.gap(t,bx,by,br,rp) } }
+    if(fresh){ this.ballSeenT=T; for(const t of ['A','B']){ const rp=cam&&Cam.raw[t]&&T-Cam.raw[t].t<.3?Cam.raw[t]:null; if(rp||(!cam&&P[t].vis)){ const m=cam?Robot.ballGap(t,bx,by,br):null; gap[t]=m!=null?m:Body.gap(t,bx,by,br,rp) } } }
     this.gap=gap; this.contact=this.contact||{A:-9,B:-9}; this.nearT=this.nearT||{A:-1,B:-1}; this.attT=this.attT||{A:-9,B:-9};
     const touch=[], att={};
     for(const t of ['A','B']){
@@ -1377,7 +1414,7 @@ const G={
       if(h) this.poss[h]+=dt;
       const i=Math.min(NB-1,Math.floor(this.elapsed/S.duration*NB)); this.buckets[i][h||'N']+=dt;
       // mappa di calore
-      for(const t of ['A','B']) if(P[t].vis) addHeat(this.heat[t],P[t].x,P[t].y,dt);
+      for(const t of ['A','B']) if(P[t].vis){ const c=cam?Robot.center(t,P[t]):P[t]; addHeat(this.heat[t],c.x,c.y,dt) }   // camera: centro dell'impronta a terra
       // scia palla
       if(b.vis){ const l=this.trail[this.trail.length-1]; if(!l||Math.hypot(l.x-b.x,l.y-b.y)>0.006){ this.trail.push({x:b.x,y:b.y}); if(this.trail.length>700) this.trail.shift();
         if(this.trailAll.length<8000) this.trailAll.push({x:b.x,y:b.y}) } }   // trailAll: tutta la partita (riassunto Ball tracker del finale)
@@ -1408,14 +1445,17 @@ function trackDist(t){
   const p=P[t], T=now(), B=CONFIG.body, cam=S.source==='camera';
   const r=cam&&Cam.raw[t], blocked=cam&&(T-Cam.handT[t]<B.handHold||!r||T-r.t>.2||T-Cam.resumeT[t]<.4);
   if(blocked&&G.state==='playing') G.handBlock[t]=T;
-  if(!p.vis||G.state!=='playing'||blocked){ distLast[t]=p.vis?{x:p.x,y:p.y,t:T}:null; runClock[t]=null; return }
+  // punto misurato (cm): camera = centro tra le ruote a terra (Robot.axle: niente prospettiva, girare sul posto non è strada);
+  // simulazione = posizione del robot come prima
+  const q=p.vis?(cam?Robot.axle(t,p):[p.x*CONFIG.field.widthCm,p.y*CONFIG.field.heightCm]):null;
+  if(!p.vis||G.state!=='playing'||blocked){ distLast[t]=q?{x:q[0],y:q[1],t:T}:null; runClock[t]=null; return }
   // tempo di gioco misurato (per AVG speed): conta anche da fermo, solo negli stessi istanti in cui si conta la distanza
   const c=runClock[t]; if(c!==null) G.runT[t]+=Math.min(Math.max(T-c,0),CONFIG.run.maxGap); runClock[t]=T;
   const l=distLast[t];
-  if(l){ const d=Math.hypot((p.x-l.x)*CONFIG.field.widthCm,(p.y-l.y)*CONFIG.field.heightCm);
+  if(l){ const d=Math.hypot(q[0]-l.x,q[1]-l.y);
     if(d<B.stepCm) return;
     if(d/Math.max(T-l.t,1/60)<=B.maxSpeed) G.dist[t]+=d }
-  distLast[t]={x:p.x,y:p.y,t:T};
+  distLast[t]={x:q[0],y:q[1],t:T};
 }
 /* AVG speed: distanza contata da trackDist ÷ tempo di gioco misurato (G.runT). Il tempo scorre solo in 'playing'
    (niente gol, replay, ripartenza, pausa, finale) e anche con il robot fermo; non scorre quando la distanza non si può
@@ -1436,11 +1476,96 @@ function wallGap(t,p){
   for(const k of e){ const [u,v]=Body.uv(k%Body.N,(k/Body.N)|0), f=Body.toField(p.x,p.y,ang,u,v); m=Math.min(m,side(f.x,f.y)) }
   return m;
 }
+/* =====================================================================
+   ROBOT MISURATO — Keyestudio KS4036F dal modello 3D 1:1 (CONFIG.robot)
+   Impronta vera del robot vista dall'alto, agganciata al tag: origine nel centro del tag, f = avanti, r = destra (cm).
+   Prospettiva: il tag è tagH = 5,2 cm sopra il tavolo e la calibrazione è fatta sul piano del campo, quindi la camera lo
+   vede spostato verso l'esterno, via dal punto del campo sotto la camera (nadir), di (distanza dal nadir) × h / (Hc − h):
+   con la camera a 80 cm e il robot a 25 cm dal centro sono ~1,7 cm. Robot.ground() toglie questo errore.
+   Altezza della camera Hc: quella del pannello (S.camHcm, misurata col metro) oppure stimata dal lato del tag in cm sul
+   campo (sizeCm = tagCm × Hc / (Hc − h)), mediana delle letture con il robot appoggiato (Cam.bodies → noteSize).
+   Nadir: il centro del video attraverso la calibrazione (camera che guarda in giù).
+   ===================================================================== */
+const Robot={
+  hs:{A:[],B:[]}, _hc:null, _hcT:-9, _nd:null, _ndT:-9, _w:null, _wk:'',
+  noteSize(t,sizeCm){ const R=CONFIG.robot, k=sizeCm/R.tagCm; if(!(k>1.01&&k<1.6)) return;
+    const a=this.hs[t]; a.push(R.tagH*k/(k-1)); if(a.length>300) a.shift() },
+  // altezza della camera (cm) e da dove viene; null = non ancora nota (niente correzione)
+  camH(){
+    const s=Number(S.camHcm)||0; if(s>CONFIG.robot.tagH+10) return {h:s,src:'pannello'};
+    if(now()-this._hcT>1){ this._hcT=now(); const v=[...this.hs.A,...this.hs.B].sort((a,b)=>a-b);
+      this._hc=v.length>=30?v[v.length>>1]:null; if(this._hc&&(this._hc<25||this._hc>400)) this._hc=null }
+    return this._hc?{h:this._hc,src:'stima dal tag'}:null;
+  },
+  // quanto appare ingrandito, attorno al nadir, un punto alto h cm
+  scale(h){ const c=this.camH(); return c?c.h/(c.h-h):1 },
+  nadir(){
+    if(now()-this._ndT<1&&this._nd) return this._nd; this._ndT=now();
+    const v=Cam.video; this._nd=Cam.H&&v&&v.videoWidth?(n=>applyH(Cam.H,n.x,n.y))(Cam.v2n(v.videoWidth/2,v.videoHeight/2)):{x:.5,y:.5};
+    return this._nd },
+  // centro del tag di t A TERRA (campo 0‥1) + direzione del robot; null se il tag non è visto da maxAge s
+  ground(t,maxAge=.3){ const r=Cam.raw[t]; if(!r||now()-r.t>maxAge) return null; return this.down(r) },
+  // una posa qualsiasi {x,y,a} del tag come la vede la camera (anche quella smussata di P) → centro del tag a terra
+  down(p){ const n=this.nadir(), s=this.scale(CONFIG.robot.tagH); return {x:n.x+(p.x-n.x)/s, y:n.y+(p.y-n.y)/s, a:p.a, t:p.t} },
+  // baricentro dell'impronta (f, r) dal contorno CONFIG.robot.body: è il "centro del robot" per Hot zones e Movements
+  ctr(){ if(this._c) return this._c; const B=CONFIG.robot.body, q=[]; for(let i=0;i<B.length;i+=3) q.push([B[i],B[i+1]]);
+    let A=0, f=0, r=0; for(let i=0;i<q.length;i++){ const [a,b]=q[i], [c,d]=q[(i+1)%q.length], k=a*d-c*b; A+=k; f+=(a+c)*k; r+=(b+d)*k }
+    return this._c=[f/(3*A),r/(3*A)] },
+  // centro dell'impronta a terra (campo 0‥1) dalla posa p del robot t (di solito P[t], smussata)
+  center(t,p){ const F=CONFIG.field, c=this.ctr(), q=this.pt(t,this.down(p),c[0],c[1]); return {x:q[0]/F.widthCm, y:q[1]/F.heightCm} },
+  // centro tra le due ruote a terra (cm) dalla posa p: punto che avanza davvero (girare sul posto non lo sposta)
+  axle(t,p){ return this.pt(t,this.down(p),...CONFIG.robot.axle) },
+  // distanza (cm) tra le impronte vere di A e B; 0 = si toccano o si sovrappongono; null = uno dei due non visto adesso
+  robotsGap(){ const gA=this.ground('A'), gB=this.ground('B'); if(!gA||!gB) return null;
+    const a=this.poly('A',gA,'body'), b=this.poly('B',gB,'body');
+    if(a.some(p=>inPoly(p,b))||b.some(p=>inPoly(p,a))) return 0;
+    let m=1e9; for(let i=0;i<a.length;i++){ const p=a[i], q=a[(i+1)%a.length];
+      for(let j=0;j<b.length;j++){ m=Math.min(m,segSeg(p,q,b[j],b[(j+1)%b.length])); if(!m) return 0 } }
+    return m },
+  // punto del robot (f avanti, r destra, cm) → campo in cm
+  toCm(g,f,r){ const F=CONFIG.field, a=g.a*Math.PI/180, s=Math.sin(a), c=Math.cos(a); return [g.x*F.widthCm+r*c+f*s, g.y*F.heightCm+r*s-f*c] },
+  // correzione del montaggio del tag sul robot t (S.robXf avanti, S.robXr destra, cm) e punto del modello in campo (cm)
+  off(t){ return [Number(S['rob'+t+'f'])||0, Number(S['rob'+t+'r'])||0] },
+  pt(t,g,f,r){ const o=this.off(t); return this.toCm(g,f+o[0],r+o[1]) },
+  poly(t,g,key){ const P=CONFIG.robot[key], st=key==='body'?3:2, o=[]; for(let i=0;i<P.length;i+=st) o.push(this.pt(t,g,P[i],P[i+1])); return o },
+  // lato interno dei muri in cm: linee laterali, 4 angoli smussati (CORNER_CUT, come il disegno), porte rientranti fino al fondo
+  walls(){
+    const F=CONFIG.field, i=Number(CONFIG.walls.inset)||0, key=[F.goalTop,F.goalBottom,F.goalDepth,i,F.widthCm].join();
+    if(this._wk===key) return this._w;
+    const W=F.widthCm, H=F.heightCm, ix=i/W, iy=i/H, c=CORNER_CUT, d=F.goalDepth, t=F.goalTop, b=F.goalBottom;
+    this._w=[[c,iy],[1-c,iy],[1-ix,c],[1-ix,t],[1+d,t],[1+d,b],[1-ix,b],[1-ix,1-c],[1-c,1-iy],[c,1-iy],[ix,1-c],[ix,b],[-d,b],[-d,t],[ix,t],[ix,c]]
+      .map(([x,y])=>[x*W,y*H]);
+    this._wk=key; return this._w },
+  // distanza (cm) tra l'impronta del robot e il muro più vicino; 0 = lo tocca o ci entra; null = robot non visto
+  wallGap(t){ const g=this.ground(t); if(!g) return null;
+    const R=this.poly(t,g,'body'), Wp=this.walls(); let m=1e9;
+    for(const p of R) if(!inPoly(p,Wp)) return 0;
+    for(let i=0;i<R.length;i++){ const a=R[i], b=R[(i+1)%R.length];
+      for(let j=0;j<Wp.length;j++) m=Math.min(m,segSeg(a,b,Wp[j],Wp[(j+1)%Wp.length])) }
+    return m },
+  // possesso: distanza (cm) tra il bordo della palla e le parti BASSE del robot (CONFIG.robot.low: ruote, forcelle, sfera di
+  // appoggio, bordo della scheda), tutto a terra: anche la palla (centro alto br) è riportata a terra. Negativa = sovrapposta.
+  ballGap(t,bx,by,br){ const g=this.ground(t); if(!g) return null;
+    const F=CONFIG.field, n=this.nadir(), s=this.scale(br), X=(n.x+(bx-n.x)/s)*F.widthCm, Y=(n.y+(by-n.y)/s)*F.heightCm;
+    const L=this.poly(t,g,'low'); let m=1e9;
+    for(let i=0;i<L.length;i++) m=Math.min(m,segPt([X,Y],L[i],L[(i+1)%L.length]));
+    return (inPoly([X,Y],L)?-m:m)-br },
+};
+function inPoly([x,y],P){ let s=false; for(let i=0,j=P.length-1;i<P.length;j=i++){ const [xi,yi]=P[i], [xj,yj]=P[j];
+  if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi) s=!s } return s }
+function segPt([px,py],[ax,ay],[bx,by]){ const dx=bx-ax, dy=by-ay, L=dx*dx+dy*dy, u=L?clamp(((px-ax)*dx+(py-ay)*dy)/L,0,1):0; return Math.hypot(ax+u*dx-px,ay+u*dy-py) }
+function segSeg(a,b,c,d){
+  const cr=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+  const d1=cr(c,d,a), d2=cr(c,d,b), d3=cr(a,b,c), d4=cr(a,b,d);
+  if(((d1>0&&d2<0)||(d1<0&&d2>0))&&((d3>0&&d4<0)||(d3<0&&d4>0))) return 0;
+  return Math.min(segPt(a,c,d),segPt(b,c,d),segPt(c,a,b),segPt(d,a,b));
+}
 function trackWall(t){
   const p=P[t], T=now(), cam=S.source==='camera', r=cam&&Cam.raw[t];
   if(!p.vis||G.state!=='playing') return;
   if(cam&&(T-Cam.handT[t]<CONFIG.body.handHold||!r||T-r.t>.2||T-Cam.resumeT[t]<.4)) return;
-  const d=wallGap(t,p), R=CONFIG.run;
+  // camera: impronta vera del robot misurato contro i muri veri; simulazione (o robot non agganciato): come prima
+  const m=cam?Robot.wallGap(t):null, d=m!=null?m:wallGap(t,p), R=CONFIG.run;
   if(!G.wallOn[t]&&d<=R.wallCm){ G.wallOn[t]=true; G.wall[t]++ }
   else if(G.wallOn[t]&&d>=R.wallOff) G.wallOn[t]=false;
 }
@@ -1761,7 +1886,7 @@ const Comm={
   moments(){
     const b=P.ball, ev=G.ev||{}, out=[], T=now();
     if(b.vis){ const right=b.x>.5, def=['A','B'].find(t=>G.attacksRight(t)!==right); out.push(`The ball is in the half defended by Player ${def}.`) }
-    if(ev.robD!=null) out.push(ev.robD<CONFIG.comm.clashCm?'The two robots are touching each other right now.':`The robots are ${Math.round(ev.robD)} cm apart.`);
+    if(ev.robD!=null) out.push(ev.touch?'The two robots are touching each other right now.':`The robots are ${Math.max(1,Math.round(ev.robD))} cm apart.`);
     if(ev.cornerT) out.push(`The ball has been stuck in a corner for ${Math.round(T-ev.cornerT)} s.`);
     if(Math.abs(ev.vx||0)>CONFIG.comm.shotSpeed) out.push(`The ball is flying ${ev.vx<0?'left':'right'} at ${Math.round(Math.abs(ev.vx))} cm/s.`);
     // andamento degli ultimi 20 s: possesso, metà campo dove si gioca, da quanto ognuno non tocca la palla, tiri e occasioni
@@ -3585,7 +3710,8 @@ const Vis={
     // (quadrati A/B mezzo lato 18, palla raggio 19). Palla nello specchio della porta: può uscire dal campo fino al fondo
     // della porta (goalDepth, come in campo/campo.svg).
     const M=L.move, F=CONFIG.field, pos={};
-    for(const t of ['A','B']) pos[t]=[clamp(M.x+P[t].x*M.w,M.x+18,M.x+M.w-18),clamp(M.y+P[t].y*M.h,M.y+18,M.y+M.h-18)];
+    for(const t of ['A','B']){ const c=S.source==='camera'?Robot.center(t,P[t]):P[t];   // camera: centro dell'impronta a terra
+      pos[t]=[clamp(M.x+c.x*M.w,M.x+18,M.x+M.w-18),clamp(M.y+c.y*M.h,M.y+18,M.y+M.h-18)] }
     { const b=P.ball, r=19, out=b.y>F.goalTop&&b.y<F.goalBottom?F.goalDepth*M.w:0;
       pos.ball=[clamp(M.x+b.x*M.w,M.x-out+r,M.x+M.w+out-r),clamp(M.y+b.y*M.h,M.y+r,M.y+M.h-r)] }
     // etichette A / B / Ball: la prima posizione libera tra 4 (alto‑dx, alto‑sx, basso‑dx, basso‑sx) che resta nell'area
@@ -3902,7 +4028,22 @@ const Body={
   // red[t][k] = quanto la cella k del robot ha il colore della palla quando la palla è altrove (parti rosse/arancio del robot:
   // vengono escluse dalla ricerca della palla). Parte da 0,3 (escluse finché non si sa) e scende appena la palla è vista altrove.
   red:{},
-  init(){ for(const t of ['A','B']){ const l=this.load(t); this.prob[t]=l||this.disc(); this.n[t]=l?CONFIG.body.minLearn*3:0; this.red[t]=new Float32Array(this.N*this.N).fill(.3); this.build(t) } },
+  // la sagoma NON si impara più dalla camera (sbagliava con robot neri su campo scuro e prendeva le ombre): viene dal robot
+  // misurato (Robot, modello 3D) in fromModel(). Le vecchie sagome salvate (S.body) si cancellano.
+  mT:{}, model:{},
+  init(){ for(const t of ['A','B']){ this.prob[t]=this.disc(); this.n[t]=0; this.red[t]=new Float32Array(this.N*this.N).fill(.3); this.build(t) }
+    if(S.body){ delete S.body; try{ localStorage.setItem('robocalcio',JSON.stringify(S)) }catch(e){} } },
+  // sagoma = contorno del robot misurato COME LO VEDE LA CAMERA: ogni punto alla sua altezza (prospettiva), con le correzioni
+  // "Contorno A/B", nel sistema del tag visto (p = Cam.pose). Rifatta quando il robot si sposta o gira (Cam.bodies).
+  fromModel(t,p){
+    const g=Robot.ground(t); if(!g) return false;
+    const F=CONFIG.field, W=F.widthCm, H=F.heightCm, n=Robot.nadir(), B=CONFIG.robot.body, poly=[];
+    for(let i=0;i<B.length;i+=3){ const [X,Y]=Robot.pt(t,g,B[i],B[i+1]), s=Robot.scale(B[i+2]);
+      const l=this.toLocal(p.x,p.y,p.ang,n.x+(X/W-n.x)*s,n.y+(Y/H-n.y)*s); poly.push([l.u,l.v]) }
+    const N=this.N, pr=this.prob[t];
+    for(let j=0;j<N;j++) for(let i=0;i<N;i++) pr[j*N+i]=inPoly(this.uv(i,j),poly)?1:0;
+    this.n[t]=CONFIG.body.minLearn; this.model[t]=true; this.build(t);
+    const r=Cam.raw[t]; this.mT[t]={x:r.x,y:r.y,a:r.a,T:now()}; return true },
   uv(i,j){ const h=this.N*this.C/2; return [(i+.5)*this.C-h, h-(j+.5)*this.C] },   // u = destra del tag, v = avanti (lato alto del tag)
   disc(){ const N=this.N, a=new Float32Array(N*N); for(let j=0;j<N;j++) for(let i=0;i<N;i++){ const [u,v]=this.uv(i,j); if(Math.hypot(u,v)<CONFIG.body.defaultR) a[j*N+i]=.62 } return a },
   toField(cx,cy,ang,u,v){ const a=ang*Math.PI/180, s=Math.sin(a), c=Math.cos(a), F=CONFIG.field; return {x:cx+(u*c+v*s)/F.widthCm, y:cy+(u*s-v*c)/F.heightCm} },
@@ -3913,12 +4054,13 @@ const Body={
   build(t){
     const N=this.N, C=this.C, p=this.prob[t], f0=new Uint8Array(N*N), f=new Uint8Array(N*N), th=(this.tagCm[t]||CONFIG.body.tagCm)/2;
     for(let k=0;k<N*N;k++) f0[k]=p[k]>.5?1:0;
-    // il tag con il suo bordo bianco è sempre robot (il bianco del bordo altrimenti staccherebbe il tag dal telaio)
-    for(let j=0;j<N;j++) for(let i=0;i<N;i++){ const [u,v]=this.uv(i,j); if(Math.abs(u)<th&&Math.abs(v)<th) f0[j*N+i]=1 }
+    // il tag con il suo bordo bianco è sempre robot (il bianco del bordo altrimenti staccherebbe il tag dal telaio); con il modello c'è già
+    if(!this.model[t]) for(let j=0;j<N;j++) for(let i=0;i<N;i++){ const [u,v]=this.uv(i,j); if(Math.abs(u)<th&&Math.abs(v)<th) f0[j*N+i]=1 }
     // chiusura (dilata e poi erode di una cella): unisce pezzi separati da fessure di mezzo centimetro
     const dil=new Uint8Array(N*N);
+    if(this.model[t]) f.set(f0); else {   // con il modello la forma è già giusta: niente chiusura
     for(let j=0;j<N;j++) for(let i=0;i<N;i++){ let v=0; for(let b=-1;b<=1&&!v;b++) for(let a=-1;a<=1;a++){ const ii=i+a, jj=j+b; if(ii>=0&&jj>=0&&ii<N&&jj<N&&f0[jj*N+ii]){ v=1; break } } dil[j*N+i]=v }
-    for(let j=0;j<N;j++) for(let i=0;i<N;i++){ let v=1; for(let b=-1;b<=1&&v;b++) for(let a=-1;a<=1;a++){ const ii=i+a, jj=j+b; if(ii>=0&&jj>=0&&ii<N&&jj<N&&!dil[jj*N+ii]){ v=0; break } } f[j*N+i]=v||f0[j*N+i] }
+    for(let j=0;j<N;j++) for(let i=0;i<N;i++){ let v=1; for(let b=-1;b<=1&&v;b++) for(let a=-1;a<=1;a++){ const ii=i+a, jj=j+b; if(ii>=0&&jj>=0&&ii<N&&jj<N&&!dil[jj*N+ii]){ v=0; break } } f[j*N+i]=v||f0[j*N+i] } }
     const nb=[[1,0],[-1,0],[0,1],[0,-1]];
     const keep=new Uint8Array(N*N), st=[(N>>1)*N+(N>>1)]; keep[st[0]]=1;
     while(st.length){ const k=st.pop(), i=k%N, j=(k/N)|0; for(const [a,b] of nb){ const ii=i+a, jj=j+b; if(ii<0||jj<0||ii>=N||jj>=N) continue; const q=jj*N+ii; if(f[q]&&!keep[q]){ keep[q]=1; st.push(q) } } }
@@ -3959,9 +4101,6 @@ const Body={
       if(other){ const lo=this.toLocal(other.x,other.y,other.ang,f.x,f.y); if(Math.hypot(lo.u,lo.v)<5||this.distAt(other.t,lo.u,lo.v)<1.5) continue }
       const bl=Cam.ballLField(f.x,f.y);
       if(ballNow&&D&&D[k]<=2.5&&bl>=0&&bd>ball.r+2) rd[k]+=((bl>=.5?1:0)-rd[k])*.08;
-      if(bl>=.12&&rd[k]<=redK) continue;
-      const fg=Cam.fgField(f.x,f.y); if(fg<0) continue;
-      pr[k]+=(fg-pr[k])*rate;
     }
     this.n[t]++;
   },
@@ -3972,20 +4111,11 @@ const Body={
     for(const k of this.ring[t]){ const [u,v]=this.uv(k%N,(k/N)|0), f=this.toField(pose.x,pose.y,pose.ang,u,v);
       if(ball&&Math.hypot((f.x-ball.x)*F.widthCm,(f.y-ball.y)*F.heightCm)<ball.r+1.5) continue;
       if(other){ const lo=this.toLocal(other.x,other.y,other.ang,f.x,f.y); if(this.distAt(other.t,lo.u,lo.v)<2.5) continue }
-      const g=Cam.fgField(f.x,f.y); if(g<0) continue; n++; fg+=g }
+      const g=Cam.fgField(f.x,f.y,true); if(g<0) continue; n++; fg+=g }   // true: il campo in ombra non è una mano
     return n>25?fg/n:0;
   },
-  reset(){ for(const t of ['A','B']){ this.prob[t]=this.disc(); this.n[t]=0; this.red[t]=new Float32Array(this.N*this.N).fill(.3); this.build(t) } try{ delete S.body; save() }catch(e){} },
-  save(){
-    if(now()-this.saveT<15) return; this.saveT=now();
-    if(this.n.A===this.savedN.A&&this.n.B===this.savedN.B) return; this.savedN={...this.n};
-    const enc=a=>{ let s=''; for(let k=0;k<a.length;k++) s+=String.fromCharCode(Math.round(clamp(a[k],0,1)*255)); return btoa(s) };
-    S.body={N:this.N,A:this.n.A>=CONFIG.body.minLearn?enc(this.prob.A):null,B:this.n.B>=CONFIG.body.minLearn?enc(this.prob.B):null}; save();
-  },
-  load(t){
-    try{ const b=S.body; if(!b||b.N!==this.N||!b[t]) return null; const s=atob(b[t]), a=new Float32Array(this.N*this.N);
-      for(let k=0;k<a.length;k++) a[k]=s.charCodeAt(k)/255; return a }catch(e){ return null }
-  },
+  reset(){ for(const t of ['A','B']){ this.red[t]=new Float32Array(this.N*this.N).fill(.3); this.mT[t]=null } },
+  save(){},   // niente da salvare: la sagoma viene dal modello
 };
 Body.init();
 
@@ -4328,10 +4458,18 @@ const Cam={
       c.fillStyle=col; c.fillRect(m.corners[0].x/this.w*sx-3,m.corners[0].y/this.h*sy-3,6,6);
       c.fillText((m.id===S.idA?'A ':m.id===S.idB?'B ':'')+'#'+m.id,m.corners[0].x/this.w*sx+6,m.corners[0].y/this.h*sy-6) }
     if(this.ballPx){ c.strokeStyle=this.ballPx.mode==='seguita'?'#fff':'#ffb74d'; c.lineWidth=2; c.beginPath(); c.arc(this.ballPx.x*sx,this.ballPx.y*sy,Math.max(6,this.ballRcm*this.pxCm/this.w*sx),0,7); c.stroke() }   // cerchio della palla, grandezza vera
-    // sagome imparate dei robot (rosso = mano sul robot: il Run non conta)
-    for(const t of ['A','B']){ const p=this.pose[t]; if(!p||now()-p.t>.3||!Body.edge) continue;
-      c.fillStyle=now()-this.handT[t]<.5?'#ff1744':t==='A'?'#00e676':'#40c4ff';
-      for(const k of Body.edge[t]){ const [u,v]=Body.uv(k%Body.N,(k/Body.N)|0), f=Body.toField(p.x,p.y,p.ang,u,v), q2=q(f.x,f.y); c.fillRect(q2[0]-1,q2[1]-1,2,2) } }
+    // robot misurati (Robot): contorno vero come lo vede la camera (ogni punto alla sua altezza, prospettiva compresa)
+    // e lato interno dei muri a terra (tratteggio bianco: deve stare sulla base dei muri veri)
+    if(this.Hinv&&S.fieldOK){ const n=Robot.nadir(), F=CONFIG.field;
+      const im=(X,Y,h)=>{ const s=Robot.scale(h); return q(n.x+(X/F.widthCm-n.x)*s, n.y+(Y/F.heightCm-n.y)*s) };
+      c.setLineDash([5,4]); c.strokeStyle='rgba(255,255,255,.85)'; c.lineWidth=1.5; c.beginPath();
+      Robot.walls().forEach(([X,Y],i)=>{ const p=im(X,Y,0); i?c.lineTo(...p):c.moveTo(...p) }); c.closePath(); c.stroke(); c.setLineDash([]);
+      const B=CONFIG.robot.body;
+      for(const t of ['A','B']){ const g=Robot.ground(t); if(!g) continue;
+        c.strokeStyle=now()-this.handT[t]<.5?'#ff1744':t==='A'?'#00e676':'#40c4ff'; c.lineWidth=2; c.beginPath();   // rosso = mano sul robot
+        for(let i=0;i<B.length;i+=3){ const [X,Y]=Robot.pt(t,g,B[i],B[i+1]), p=im(X,Y,B[i+2]); i?c.lineTo(...p):c.moveTo(...p) }
+        c.closePath(); c.stroke();
+        const ax=Robot.pt(t,g,...CONFIG.robot.axle), pa=im(ax[0],ax[1],0); c.fillStyle=c.strokeStyle; c.fillRect(pa[0]-3,pa[1]-3,6,6) } }
     if(this.mode==='corners'){ c.fillStyle='#fff'; this.clicks.forEach((p,i)=>{ c.fillRect(p.x*sx-4,p.y*sy-4,8,8); c.fillText(String(i+1),p.x*sx+6,p.y*sy+4) }) }
     Hands.draw(c,W);
     c.setTransform(1,0,0,1,0,0);
@@ -4672,7 +4810,7 @@ const Cam={
     const q=applyH(this.Hinv,fx,fy), w2=this.w>>1, h2=this.h>>1, x=Math.floor(q.x*w2), y=Math.floor(q.y*h2);
     return x>=0&&y>=0&&x<w2&&y<h2&&L.length===w2*h2?L[y*w2+x]:-1;
   },
-  fgField(fx,fy){
+  fgField(fx,fy,noShadow){
     if(!this.img||!this.Hinv) return -1;
     const q=applyH(this.Hinv,fx,fy), w=this.w, h=this.h, x=Math.floor(q.x*w), y=Math.floor(q.y*h);
     if(!(x>=0&&y>=0&&x<w&&y<h)) return -1;
@@ -4681,7 +4819,10 @@ const Cam={
     if(dl>30&&mx>50){ let hh= mx===r?((g-b)/dl)%6 : mx===g?(b-r)/dl+2 : (r-g)/dl+4; hh*=60; if(hh<0) hh+=360;
       let dh=Math.abs(hh-S.ballHue); if(dh>180) dh=360-dh; if(dh<=S.hueTol&&dl/mx>=S.satMin) return 0 }   // la palla non è robot
     const j=(y>>1)*(w>>1)+(x>>1);
-    if(this.bgN&&this.bgN[j]>=12){ const k=j*3, bg=this.bg; return Math.max(Math.abs(r-bg[k]),Math.abs(g-bg[k+1]),Math.abs(b-bg[k+2]))>CONFIG.body.diff?1:0 }
+    if(this.bgN&&this.bgN[j]>=12){ const k=j*3, bg=this.bg;
+      if(noShadow){ const kr=r/(bg[k]+1), kg=g/(bg[k+1]+1), kb=b/(bg[k+2]+1), km=(kr+kg+kb)/3;   // campo più scuro con lo stesso colore = ombra
+        if(km>.45&&km<.95&&Math.max(Math.abs(kr-km),Math.abs(kg-km),Math.abs(kb-km))<.12) return 0 }   // più scuro di metà: oggetto (manica nera…)
+      return Math.max(Math.abs(r-bg[k]),Math.abs(g-bg[k+1]),Math.abs(b-bg[k+2]))>CONFIG.body.diff?1:0 }
     // sfondo non ancora noto (sotto i robot fermi, vicino alla palla ferma): scuro rispetto al campo o colorato = robot;
     // il resto non si giudica (−1): una parte chiara del robot (sensori argentati) verrà imparata quando lo sfondo lì è noto
     const lum=.299*r+.587*g+.114*b;
@@ -4693,6 +4834,8 @@ const Cam={
     for(const t of ['A','B']){
       const p=this.pose[t]; if(!p||T-p.t>.05){ this.handFrac[t]=0; continue }
       Body.tagCm[t]=lerp(Body.tagCm[t]||p.size/this.pxCm*1.3,p.size/this.pxCm*1.3,.05);   // lato del tag + bordo bianco, in cm
+      { const mt=Body.mT[t], r=this.raw[t], F=CONFIG.field;   // sagoma dal modello: rifatta se si è spostato/girato o ogni 0,5 s
+        if(r&&(!mt||T-mt.T>.5||Math.hypot((r.x-mt.x)*F.widthCm,(r.y-mt.y)*F.heightCm)>.7||Math.abs(((r.a-mt.a+540)%360)-180)>2)) Body.fromModel(t,p) }
       const o=t==='A'?'B':'A', op=this.pose[o], other=op&&T-op.t<.3?{...op,t:o}:null;
       const fr=Body.ringFill(t,p,other,ball); this.handFrac[t]=fr;
       // robot sollevato: il tag sembra più grande
@@ -4707,9 +4850,9 @@ const Cam={
         else if(T-lr.t>2.5){ this.sizeRef[t]=sz; this.lift[t]=1; lifted=false; this.liftRest[t]=null; console.log(`[robot ${t}] riferimento del tag aggiornato (era fermo e sembrava sollevato)`) } }
       const hand=this.handN[t]>=2||lifted;
       if(hand) this.handT[t]=T;
-      else { this.sizeRef[t]=sr?lerp(sr,sz,.03):sz; if(T-this.handT[t]>1&&!(this.fr%2)) Body.learn(t,p,other,ball) }
+      else { this.sizeRef[t]=sr?lerp(sr,sz,.03):sz; if(T-this.handT[t]>1&&!(this.fr%2)) Body.learn(t,p,other,ball);
+        if(T-this.handT[t]>1&&p.sizeCm) Robot.noteSize(t,p.sizeCm) }   // robot appoggiato: lato del tag → altezza della camera
     }
-    if(T-(this._bT||0)>.5){ this._bT=T; for(const t of ['A','B']) if(this.pose[t]&&T-this.pose[t].t<1) Body.build(t); Body.save() }
   },
   // luminosità del bianco in un punto qualsiasi del fotogramma (interpolata tra i 4 pixel vicini; pixel i = centro in i);
   // i colori saturi (palla, mani, tavolo di legno) contano poco
@@ -4866,7 +5009,6 @@ const UI={
     on('#bNorth','click',()=>{ const T=now(), ok=[];
       for(const t of ['A','B']){ const p=Cam.pose[t]; if(Cam.running&&p&&T-p.t<.5){ S['rot'+t]=Math.round((360-p.ang)%360); ok.push(t) } }
       save(); this.sync(); toast(ok.length?`0° = nord per ${ok.join(' e ')}`+(ok.length<2?' (l\'altro robot non è visto)':''):'Nessun robot visto: accendi la camera e metti i robot nel campo',4) });
-    on('#bBodyReset','click',()=>{ Body.reset(); toast('Sagome dei robot ricominciate') });
     bind('#sComm','commMode',String,()=>{ this.sync(); Comm.warm(true) }); bind('#cVoice','voice'); bind('#tEndpoint','endpoint');
     // chiave e modello: ogni modalità (Claude, Groq, Ollama) ricorda i suoi
     on('#tKey','input',e=>{ S[aiFields()[0]]=e.target.value; save() });
@@ -4907,7 +5049,8 @@ const UI={
     on('#bRot90','click',()=>{ const c=S.corners; S.corners=[c[3],c[0],c[1],c[2]]; save(); Cam.calibrate(); toast('Campo ruotato di 90°') });
     on('#bFlip','click',()=>{ const c=S.corners; S.corners=[c[2],c[3],c[0],c[1]]; S.fieldFlip=!S.fieldFlip; save(); Cam.calibrate(); toast('Porte invertite (sinistra ⇄ destra)') });
     bind('#rWhite','whiteThr',Number); bind('#cShowWhite','showWhite'); bind('#cFieldTrack','fieldTrack');
-    bind('#nGoalTop','goalTop',Number,applyField); bind('#nGoalBot','goalBottom',Number,applyField); bind('#nGoalPast','goalPast',Number,applyField);
+    bind('#nCamH','camHcm',v=>clamp(Number(v)||0,0,400));
+    for(const k of ['Af','Ar','Bf','Br']) bind('#nRob'+k,'rob'+k,v=>clamp(Number(v)||0,-5,5)); bind('#nGoalTop','goalTop',Number,applyField); bind('#nGoalBot','goalBottom',Number,applyField); bind('#nGoalPast','goalPast',Number,applyField);
     // calcio d'inizio
     bind('#cAutoKick','autoKick'); bind('#nKickWait','kickWait',v=>clamp(Number(v)||3,1,30)); bind('#nKickBall','kickBallR',v=>clamp(Number(v)||.08,.02,.2));
     bind('#rVol','volume',Number,()=>Snd.mix());
@@ -4952,7 +5095,7 @@ const UI={
       { const r=$('#rFocus'), c=Cam.focusCap&&Cam.focusCap.dist; $('#sFocus').value=S.camFocus||'auto'; r.disabled=!c;
         if(c){ r.min=c.min; r.max=c.max; r.step=c.step; r.value=S.camFocusDist>=0?S.camFocusDist:c.min } }
       $('#rWhite').value=S.whiteThr; $('#cShowWhite').checked=S.showWhite; $('#cFieldTrack').checked=S.fieldTrack;
-      $('#nGoalTop').value=S.goalTop; $('#nGoalBot').value=S.goalBottom; $('#nGoalPast').value=S.goalPast;
+      $('#nCamH').value=S.camHcm||0; for(const k of ['Af','Ar','Bf','Br']) $('#nRob'+k).value=S['rob'+k]||0; $('#nGoalTop').value=S.goalTop; $('#nGoalBot').value=S.goalBottom; $('#nGoalPast').value=S.goalPast;
       $('#cAutoKick').checked=S.autoKick; $('#nKickWait').value=S.kickWait; $('#nKickBall').value=S.kickBallR; $('#rVol').value=S.volume; for(const k of ['','Whistle','Voice','Fans','Amb']){ const v=k?S['vol'+k]:S.volume; $('#rVol'+k).value=v; $('#vVol'+k).textContent=Math.round(clamp(Number(v),0,1.5)*100)+' %' }
     }
     $('#vCropX').textContent=Number(S.cropX).toFixed(2); $('#vCropY').textContent=Number(S.cropY||0).toFixed(2);
@@ -4975,6 +5118,12 @@ const UI={
       sel.value=devs.some(d=>d.deviceId===S.cameraId)?S.cameraId:'';
       console.log('[camere] trovate',devs.length+':',devs.map(d=>d.label||'(senza nome)').join(' · ')||'nessuna (permesso non ancora dato?)') }catch(e){ console.warn('[camere]',e) }
   },
+  // pannello fermo: i testi di stato (calcio d'inizio, Rilevamento, voci, tifosi, stato in fondo…) possono solo crescere,
+  // mai ritirarsi → quello che sta sotto non salta su e giù mentre si cambiano i parametri
+  hold(){
+    if(!$('#panel').classList.contains('on')) return;
+    for(const el of document.querySelectorAll('#panel .hint, #status, #detBox .tx')) if(el.offsetParent) stableH(el);
+  },
   // riquadro "Rilevamento": luce + testo per tag A, tag B, palla, campo
   detBox(){
     if(!$('#panel').classList.contains('on')) return;
@@ -4989,10 +5138,14 @@ const UI={
       const cls=pct>=80?'ok':pct>=20?'mid':'no';
       let txt;
       if(cur){ txt=`<b>Visto</b> · ${pct}% dei fotogrammi · ${cur.e} errori${cur.roi?' · trovato nel ritaglio':''}<br>`+
-        `posizione ${Math.round(p.x*CONFIG.field.widthCm)}, ${Math.round(p.y*CONFIG.field.heightCm)} cm · angolo ${Math.round(((p.a%360)+360)%360)}°<br>`+
-        `sagoma ${Body.n[t]>=CONFIG.body.minLearn?`imparata (${Math.round(Body.area[t])} cm²)`:`in apprendimento ${Math.round(100*Body.n[t]/CONFIG.body.minLearn)}%`}`+
-        ` · palla ${G.gap[t]<50?`${(G.touchNow||[]).includes(t)?'<b>tocca</b>':G.gap[t]<=CONFIG.poss.keepCm?'<b>attaccata</b>':'a'} ${G.gap[t].toFixed(1)} cm`:'—'}${G.holder===t?' · <b>possesso</b>':''}`+
-        (now()-Cam.handT[t]<CONFIG.body.handHold?' · <b>mano sul robot</b>: il Run non conta':'') }
+        (c=>`posizione ${Math.round(c.x*CONFIG.field.widthCm)}, ${Math.round(c.y*CONFIG.field.heightCm)} cm`)(Robot.center(t,p))+` · angolo ${Math.round(((p.a%360)+360)%360)}°<br>`+
+        `palla ${G.gap[t]<50?`${(G.touchNow||[]).includes(t)?'<b>tocca</b>':G.gap[t]<=CONFIG.poss.keepCm?'<b>attaccata</b>':'a'} ${G.gap[t].toFixed(1)} cm`:'—'}${G.holder===t?' · <b>possesso</b>':''}`+
+        (now()-Cam.handT[t]<CONFIG.body.handHold?' · <b>mano sul robot</b>: il Run non conta':'')+
+        (()=>{ const w=Robot.wallGap(t), ch=Robot.camH();   // robot misurato: distanza vera dal muro, colpi contati
+          const rg=Robot.robotsGap(), C=CONFIG.comm;   // distanza vera tra le due impronte, scontri contati
+          return `<br>muro ${w==null?'—':w<=CONFIG.run.wallCm?`<b>tocca</b> (${w.toFixed(1)} cm)`:`a ${w.toFixed(1)} cm`} · colpi ${G.wall[t]||0}`+
+            ` · altro robot ${rg==null?'—':rg<=C.clashGap?`<b>si toccano</b> (${rg.toFixed(1)} cm)`:`a ${rg.toFixed(1)} cm`} · scontri ${G.stats?G.stats.clash:0}`+
+            ` · camera ${ch?`a ${Math.round(ch.h)} cm (${ch.src})`:'altezza ancora non nota: prospettiva non corretta'}` })() }
       else { const near=last[nk], o=last.other;
         txt=`<b>Non visto</b> adesso · ${pct}% dei fotogrammi<br>`+
           (o?`vedo un AprilTag <b>ID ${o.id}</b>, che non è né A né B: è il tag di questo robot? <button class="useid" data-k="${k}" data-id="${o.id}">Usa ID ${o.id} per Robot ${k}</button><br>`:'')+
@@ -5597,7 +5750,7 @@ function frame(){
   Sponsor.update();
   CamView.draw();
   if(t-statusAt>.5){ statusAt=t; UI.status() }
-  if(t-(frame.detAt||0)>.2){ frame.detAt=t; UI.detBox() }
+  if(t-(frame.detAt||0)>.2){ frame.detAt=t; UI.detBox(); UI.hold() }
   requestAnimationFrame(frame);
 }
 (async function boot(){
