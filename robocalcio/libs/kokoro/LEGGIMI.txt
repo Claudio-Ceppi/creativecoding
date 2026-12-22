@@ -1,0 +1,14 @@
+Kokoro — voce neurale gratuita per il commentatore (solo inglese)
+
+Cosa c'è qui
+- kokoro.web.js                         kokoro-js 1.2.1 (Apache 2.0), con transformers.js 3.5.1 (Apache 2.0)
+- ort-wasm-simd-threaded.jsep.mjs/.wasm  ONNX Runtime Web 1.22.0-dev.20250409 (MIT), stessa versione usata da kokoro.web.js
+- model/voices/                          voci bm_george, bm_fable, bm_daniel, bm_lewis, bf_emma (dal pacchetto kokoro-js)
+- scarica-modello.command                scarica il modello (circa 90 MB) da Hugging Face in model/
+
+Il modello (model/config.json, model/tokenizer*.json, model/onnx/model_quantized.onnx) non è incluso:
+- lancia una volta scarica-modello.command (doppio clic su Mac) → poi funziona senza internet;
+- se non lo fai, la prima volta che scegli Kokoro il poster lo prende da internet e Chrome lo tiene in memoria.
+
+Kokoro gira in un Web Worker: mentre prepara l'audio il poster e la camera non si fermano.
+Modello: Kokoro-82M v1.0 (hexgrad, Apache 2.0), versione ONNX quantizzata a 8 bit di onnx-community.

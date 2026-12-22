@@ -1,0 +1,4 @@
+Metti qui i file del font:
+  AutoscapeStraightVar.ttf
+  AutoscapeRoundVar.ttf
+(i nomi accettati sono elencati in CONFIG.fonts dentro index.html)

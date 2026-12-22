@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Marker ArUco — Robo Calcio</title>
+<style>
+  :root{--orange:#E25137}
+  /* anche qui Autoscape Straight (file locale, offline; asse del peso 50–140) */
+  @font-face{font-family:'AS Straight';src:url('fonts/AutoscapeStraightVar.ttf') format('truetype');font-weight:50 140}
+  body{margin:0;font:14px/1.4 'AS Straight',ui-monospace,Menlo,monospace;font-weight:114;color:#000;background:#eee}
+  .bar{padding:14px 18px;background:#111;color:#eee;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .bar input,.bar select{font:inherit;background:#222;color:#fff;border:1px solid #444;border-radius:4px;padding:3px 6px}
+  .bar input{width:64px}
+  .bar button{font:inherit;background:var(--orange);color:#000;border:0;border-radius:4px;padding:5px 12px;cursor:pointer}
+  .sheet{background:#fff;width:210mm;min-height:297mm;margin:16px auto;padding:12mm;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:10mm;align-content:flex-start}
+  .m{display:flex;flex-direction:column;align-items:center;gap:3mm}
+  .m svg{display:block}
+  .m span{font-size:12px}
+  @media print{ .bar{display:none} body{background:#fff} .sheet{margin:0;box-shadow:none} @page{size:A4;margin:0} }
+</style>
+</head>
+<body>
+<div class="bar">
+  <label>Dizionario <select id="dict">
+    <option value="APRILTAG_36h11">AprilTag 36h11</option>
+    <option value="ARUCO_4X4_1000">ArUco 4×4</option>
+    <option value="ARUCO_MIP_36h12">ArUco MIP 36h12</option>
+    <option value="ARUCO">ArUco 5×5</option></select></label>
+  <label>ID robot A <input id="a" type="number" value="6"></label>
+  <label>ID robot B <input id="b" type="number" value="7"></label>
+  <label>Lato marker robot (cm) <input id="size" type="number" value="6" step="0.5"></label>
+  <label>Lato marker angoli (cm) <input id="csize" type="number" value="4" step="0.5"></label>
+  <button onclick="print()">Stampa</button>
+  <span style="color:#999">Stampa al 100% (nessun adattamento alla pagina).</span>
+</div>
+<div class="sheet" id="sheet"></div>
+<script src="libs/cv.js"></script>
+<script src="libs/aruco.js"></script>
+<script src="libs/aruco_4x4_1000.js"></script>
+<script src="libs/apriltag_36h11.js"></script>
+<script>
+  const S=(()=>{try{return JSON.parse(localStorage.getItem('robocalcio')||'{}')}catch(e){return{}}})();
+  const $=s=>document.querySelector(s);
+  if(S.dict) $('#dict').value=S.dict; if(S.idA!=null) $('#a').value=S.idA; if(S.idB!=null) $('#b').value=S.idB;
+  function render(){
+    if(typeof AR==='undefined'){ $('#sheet').textContent='Libreria ArUco non trovata in libs/.'; return }
+    const dic=new AR.Dictionary($('#dict').value), sz=Number($('#size').value), cs=Number($('#csize').value);
+    const mk=(id,cm,label)=>{ let svg; try{ svg=dic.generateSVG(id) }catch(e){ return `<div class="m">ID ${id} non valido</div>` }
+      svg=svg.replace('<svg ',`<svg style="width:${cm}cm;height:${cm}cm" shape-rendering="crispEdges" `);
+      return `<div class="m">${svg}<span>${label} · ID ${id} · ${cm} cm</span></div>` };
+    const out=[mk(Number($('#a').value),sz,'Robot A'), mk(Number($('#b').value),sz,'Robot B'),
+      mk(10,cs,'Angolo alto‑sinistra'), mk(11,cs,'Angolo alto‑destra'), mk(12,cs,'Angolo basso‑destra'), mk(13,cs,'Angolo basso‑sinistra')];
+    $('#sheet').innerHTML=out.join('');
+  }
+  document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',render));
+  render();
+</script>
+</body>
+</html>

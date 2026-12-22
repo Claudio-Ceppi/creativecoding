@@ -17,3 +17,10 @@ Sito specimen del carattere: storia, prova del testo, glifi e una partita tra du
 
 ## [Controller](https://claudio-ceppi.github.io/creativecoding/controller/)
 Telecomando da aprire sul telefono per guidare un robot: sterzo, acceleratore, luci e display del micro:bit.
+
+
+## [Robo Calcio — Poster live](https://claudio-ceppi.github.io/creativecoding/robocalcio/)
+*LL Autoscape live specimen*  
+Poster quadrato che si anima in tempo reale con il font variabile mentre due robot giocano a calcio su un tavolo ripreso dall'alto: peso e spaziatura seguono la palla, gol, replay, telecronista e tifosi.  
+**Interazione:** camera dall'alto (AprilTag sui robot, palla riconosciuta per colore) · stretta di mano per la partita successiva · pannello con `C`  
+**Tecnologia:** js-aruco2 · MediaPipe Hands · fontkit · Web Audio · WebCodecs

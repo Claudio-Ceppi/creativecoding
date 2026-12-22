@@ -1,0 +1,6 @@
+{
+    // La camera (getUserMedia) funziona solo su https o su localhost: con l'IP di rete
+    // (useLocalIp, impostazione generale di VS Code) Chrome la blocca.
+    "liveServer.settings.useLocalIp": false,
+    "liveServer.settings.host": "localhost"
+}

@@ -1,0 +1,3 @@
+js-aruco2 (cv.js, aruco.js, aruco_4x4_1000.js) — MIT / BSD, vedi js-aruco2-LICENSE.txt
+fontkit 2.0.4 (fontkit.mjs, bundle) — MIT, https://github.com/foliojs/fontkit
+paper.js 0.12.18 (paper-core.min.js) — MIT, https://github.com/paperjs/paper.js — vedi paper-LICENSE.txt
