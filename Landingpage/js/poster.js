@@ -152,11 +152,11 @@ export const Fx={
     return Math.max(base,t.tA+.05+(t.outDur+t.stOut*(Math.min(g.n,Math.ceil(g.I.w/g.cw)+1)-1))+g.scroll/(CFG.stage.scrollV*Band.K)) },
   begin(mode,dur){ if(Score.hold){ Score.hold=null; Score.dirty=true } this.mode=mode; this.t0=now(); this.until=this.t0+dur; this.closeAt=Infinity; this.closed=false; this.sub=null },
   stop(){ this.mode=null; this.items=null; this.sub=null; if(Score.hold){ Score.hold=null; Score.dirty=true } Score.sx=0 },
-  // prompt 28c: autogol (g.og, lo stesso del replay) → "AUTOGOOOOOAL" al posto di "GOOOOOAL" (prompt 28c bis), stessa animazione; più lunga → il nastro scorre di più nello stesso tempo
+  // prompt 28c: autogol (g.og, lo stesso del replay) → "OWN GOOOOOAL" al posto di "GOOOOOAL" (26/12/2026 come nel poster, prima AUTOGOOOOOAL), stessa animazione; più lunga → il nastro scorre di più nello stesso tempo
   goal(M,team,from){ const C=CFG.goalCelebration; this.begin('goal',C); let own=false;
     if(M){ Score.hold={A:M.score.A-(team==='A'?1:0),B:M.score.B-(team==='B'?1:0),seq:M.seq-1}; Score.dirty=true;
       const g=M.goals[M.goals.length-1]; own=!!(g&&g.og); this.sub=g?`PLAYER ${team} · ${clockAt(g.t,g.d||M.duration)}`:null }
-    this.closeAt=C-.55-CFG.stage.dur; this.items=[{w:own?'AUTOGOOOOOAL':'GOOOOOAL',s:.3,d:C-.9}]; this.slide={out:.45,inS:this.closeAt}; Stage.open(from) },
+    this.closeAt=C-.55-CFG.stage.dur; this.items=[{w:own?'OWN GOOOOOAL':'GOOOOOAL',s:.3,d:C-.9}]; this.slide={out:.45,inS:this.closeAt}; Stage.open(from) },
   // pareggio a fine tempo: "EXTRA TIME" con la stessa banda e le stesse animazioni di GOOOOOAL (senza riga sotto; il risultato esce e rientra uguale)
   extra(){ const C=CFG.goalCelebration; this.begin('extra',C);
     this.closeAt=C-.55-CFG.stage.dur; this.items=[{w:'EXTRA TIME',s:.3,d:C-.9}]; this.slide={out:.45,inS:this.closeAt}; Stage.open() },
