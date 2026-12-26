@@ -5,8 +5,7 @@ Poster quadrato animato in tempo reale (base 1440 × 1440 px, scalato a tutto sc
 ## Avvio
 
 1. Metti i file del font in `fonts/` con questi nomi (oppure trascinali sulla pagina: vengono ricordati dal browser):
-   - `fonts/AutoscapeStraightVar.ttf`
-   - `fonts/AutoscapeRoundVar.ttf`
+   - `fonts/AutoscapeStraightVar.ttf` (il Round non serve: il poster usa solo lo Straight)
    Usa i **.ttf/.otf variabili**: servono per disegnare i contorni reali con i nodi nello specimen in alto a destra. Con i .woff2 il poster funziona lo stesso, ma lo specimen mostra la lettera senza nodi.
 2. Apri la cartella con un server locale (necessario per caricare font e librerie da `fonts/` e `libs/`):
    - VS Code → estensione *Live Server* → "Open with Live Server", oppure
@@ -14,7 +13,7 @@ Poster quadrato animato in tempo reale (base 1440 × 1440 px, scalato a tutto sc
 3. Usa **Chrome**. `O` (o `F`) = schermo intero (anche dal pannello `I`, "Visualizzazione"; si esce con `O` o `Esc`), `H` = aiuto.
 4. All'apertura il poster è pronto per la **partita vera con la camera**: chiede il permesso della camera e aspetta campo, palla e robot. La simulazione parte solo se la scegli nel pannello (tasto `I` → "Simulazione"); alla prossima apertura si torna alla camera. Con Live Server le impostazioni (chiavi, campo, colore della palla) vanno rifatte una volta, perché sono legate all'indirizzo; e non salvare file della cartella durante la performance, perché la pagina si ricarica.
 
-Tutto funziona offline (librerie in `libs/`). Internet serve solo per il font di riserva e per il commentatore via API.
+Tutto funziona offline (librerie in `libs/`). Internet serve solo per il font di riserva e per rilevare la città (pulsante "Rileva" del Luogo; senza internet vale Mendrisio).
 
 ## Set fisico
 
@@ -42,7 +41,7 @@ In cima al pannello il riquadro **Rilevamento (live)** dice se Robot A, Robot B,
    - **Ritaglio ↔**: sposta il quadrato se la camera non è centrata sul campo.
 2. **"Rileva campo"** (parte anche da solo quando avvii la camera, se il campo non è ancora calibrato; robot e palla possono restare in campo). Il poster cerca nel fotogramma il **disegno del campo** (`campo/campo.svg`: angoli smussati, croce al centro, porte, tutte linee bianche sul foglio scuro) e lo sovrappone con la prospettiva giusta; porte e misure vengono dal disegno (campo di 51 cm tra le linee laterali, foglio 60 × 60 cm). Per qualche secondo l'anteprima mostra in azzurro le linee viste e in arancio i punti del disegno agganciati; con "debug" acceso le linee del disegno restano sovrapposte in magenta: devono coprire esattamente quelle vere.
    - **A mano**: "Calibra a mano" e 4 click sugli angoli del campo (dove si incontrerebbero i lati: gli angoli sono smussati). Basta più o meno: il disegno si aggancia da solo alle linee.
-   - Se la porta sbagliata è a sinistra: **"Inverti porte"**.
+   - Il verso del campo è automatico: la porta a sinistra nella camera è sempre la sinistra del poster (anche dopo "Rotazione" della camera). Per questo il pulsante "Inverti porte" non c'è più.
    - Se le linee non vengono viste: attiva "mostra il bianco nell'anteprima" e regola **"Soglia bianco"** (0 = automatica) finché solo le linee sono azzurre.
    - In alternativa "Calibra a mano (4 click)" sugli angoli delle linee bianche esterne, oppure i marker angoli (ID 10‑13) con "auto‑calibra".
    - **"segui il campo nel tempo"** (attivo): ogni 0,4 s il disegno viene riagganciato alle linee del fotogramma e il campo segue da solo gli spostamenti di camera o tavolo. Se il campo si sposta molto o le linee non si trovano più per qualche secondo, viene rilevato di nuovo da solo, a gioco fermo. Nello stato: "Campo nel tempo: seguito · N punti del disegno · scarto … px".
@@ -93,24 +92,22 @@ Le impostazioni restano salvate nel browser.
 
 Di default è **locale**: circa 130 frasi, scelte senza ripetere quelle dette di recente, nessuna connessione.
 
-**Lingua** (pannello → Commentatore → "Lingua delle frasi"): *English* (predefinita) o *Italiano*. Cambia solo le frasi del commentatore e la voce; tutte le scritte del poster restano in inglese. In italiano: frasi locali tradotte, AI che risponde in italiano, voce del browser italiana, ElevenLabs con la stessa voce in italiano. Kokoro parla solo inglese: con l'italiano parla la voce del browser.
+**Registro degli eventi** (tasto `T`): mostra gli eventi riconosciuti (tiro, parata, robot fermo, palla non vista…) e le velocità misurate di palla e robot. "Salva misure" scarica un file .json che serve a regolare le soglie. Il piano del telecronista con voce locale è in `voce/PIANO-TELECRONISTA.md`.
 
-**Claude API** (frasi sempre nuove, che interpretano il gioco):
-1. Crea un account su platform.claude.com, aggiungi un po' di credito (Billing) e crea una chiave in Settings → API keys.
-2. Pannello → Commentatore → Modalità "Claude API (Anthropic)", incolla la chiave; il modello è già impostato (`claude-haiku-5-5`, il più veloce). Premi **Prova AI**: deve comparire "ok · … ms" e una frase; altrimenti l'errore esatto (401 = chiave sbagliata, 400 con "credit" = credito finito…).
-3. A ogni evento l'AI riceve la cronaca degli ultimi 20 secondi, la situazione (dove va la palla, chi è vicino, chi attacca, possesso, distanze, gol, tempo) e le ultime 14 frasi già dette con l'ordine di non ripeterle. Se non risponde entro 3,5 s parla il commentatore locale. Costo indicativo: meno di un centesimo a partita.
-La chiave resta salvata solo in questo browser: non pubblicare la pagina online con la chiave dentro.
+Tutto il commentatore funziona **senza internet**. Pannello (`I`) → "Commentatore e voce":
 
-**Groq** (gratis, con chiave): account su console.groq.com senza carta di credito → API Keys → Modalità "Groq", incolla la chiave → **Prova AI**. Modello predefinito `openai/gpt-oss-20b` ("Modelli" mostra gli altri; `llama-3.1-8b-instant` è stato spento da Groq il 16 agosto 2026). Il piano gratuito concede circa 30 richieste e 8 000 token al minuto e 1 000 richieste al giorno: il poster li conta e, se sta per superarli (o dopo un errore 429), fa parlare il commentatore locale finché si libera spazio. Con Groq il messaggio all'AI è più corto (ultimi 10 s, 6 frasi da non ripetere) e la frase di riempimento arriva ogni 8 s.
+**Lingua**: *English* (predefinita) o *Italiano*. Cambia solo le frasi del commentatore e la voce; tutte le scritte del poster restano in inglese.
 
-**Ollama** (gratis, offline sul Mac): installa l'app da ollama.com, poi nel Terminale scarica un modello piccolo e multilingue (3–4 miliardi di parametri) con `ollama pull …`. Modalità "Ollama": l'indirizzo è già `http://localhost:11434`; "Modelli" elenca quelli installati (campo vuoto = il primo). Il modello viene caricato in memoria all'apertura della pagina e prima del calcio d'inizio; "Prova AI" la prima volta può metterci qualche secondo.
+**Chi le scrive**:
+- *Frasi pronte* (predefinito): le circa 130 frasi scritte a mano.
+- *Gemma con Ollama*: Gemma scrive frasi nuove sul Mac. Serve l'app Ollama accesa con un modello installato (qui `gemma4:12b-mlx`). Compaiono "Indirizzo" (già `http://localhost:11434`), "Modello" (vuoto = il primo installato), "Modelli installati" e **Prova AI** (la prima volta può metterci qualche secondo: Gemma si carica in memoria). Gemma racconta i momenti di gioco (gol, autogol, scontri, tiri, parate, occasioni, robot fermi, replay del gol…) con quello che la camera ha misurato in quel momento: chi, dove, quanto veloce, quanto lontano dalla porta. Nelle azioni il telecronista grida subito ("CRASH!", "SAVED!", "GOOOAL!") e dopo circa un secondo e mezzo dice la descrizione di Gemma. Inizio, 3‑2‑1, tempo e fine restano frasi pronte; se Gemma non risponde, negli altri momenti parla una frase pronta.
 
-Ogni modalità ricorda la sua chiave e il suo modello.
+**Voce** (tasto `V` o casella "voce accesa"): sempre **ZONOS3**, una voce naturale che gira sul Mac, senza internet. La voce del Mac (robotica) non si usa mai: se ZONOS3 non è pronto il commento si legge sul poster ma non si sente.
+- Con l'**avvio automatico** (installato: `voce/installa-avvio-automatico.command`, una volta sola) ZONOS3 si accende da sola quando apri il poster da `http://localhost:8000` (10–15 s) e si spegne 20 minuti dopo averlo chiuso; `voce/togli-avvio-automatico.command` lo toglie. A mano: doppio clic su `avvia-robocalcio.command`.
+- "Voce ZONOS3" sceglie la voce: 17 voci maschili americane energiche (di base, più veloci, con timbro diverso, mescolate, voci straniere portate all'accento americano). In italiano parla Lorenzo. Per confrontarle: `voce/prove/voci-telecronista/ascolta.html`.
+- **Prova voce** dice una frase di gol; lo stato sotto dice quale voce ha parlato e dopo quanti ms.
 
-**Voce** (tasto `V` o casella "voce"):
-- *Browser*: gratis e offline; il poster sceglie da solo la voce inglese più naturale del computer (su Mac conviene scaricare in Impostazioni di Sistema → Accessibilità → Contenuti letti ad alta voce una voce inglese "Premium" o "Avanzata", poi sceglierla in "Voce browser").
-- *Kokoro*: voce neurale gratuita che gira nel browser, senza internet, **solo inglese** (voci britanniche George, Fable, Daniel, Lewis, Emma). Una volta sola: doppio clic su `libs/kokoro/scarica-modello.command` (scarica il modello, circa 90 MB). Se non lo fai, la prima volta il poster lo prende da internet e Chrome lo ricorda. "Carica Kokoro" lo prepara subito (circa 10 s); la riga sotto dice "pronto … (modello locale)" e, dopo "Prova voce", "audio pronto in … ms". Gira in un processo separato: il poster non rallenta. Mentre prepara una frase, le frasi normali restano solo scritte.
-- *ElevenLabs*: molto più naturale. Account gratuito su elevenlabs.io → profilo → API keys → chiave con il permesso Text to Speech (e Voices per "Carica voci"). Piano gratuito: 10 000 crediti al mese, circa 300 frasi con il modello Flash. Se finiscono i crediti o manca internet, parla la voce del browser.
+Groq, Claude API, ElevenLabs e Kokoro sono stati tolti il 23/12/2026; le loro chiavi salvate nel browser vengono cancellate all'apertura.
 
 ## Audio (pannello → "Mixer audio")
 

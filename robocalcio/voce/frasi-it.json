@@ -1,0 +1,477 @@
+{
+ "lang": "it",
+ "campione": true,
+ "note": "{P} = Player A / Player B; il risultato è un audio a parte (score)",
+ "keys": {
+  "start": {
+   "player": false,
+   "energy": 3,
+   "full": 20,
+   "lines": [
+    "Calcio d'inizio! Si parte!",
+    "Fischio d'inizio, la partita è cominciata!",
+    "Via! Il pallone rotola!",
+    "Si comincia! Motori accesi!",
+    "E si parte! Occhi sulla palla gialla!"
+   ]
+  },
+  "goal": {
+   "player": true,
+   "energy": 3,
+   "full": 20,
+   "lines": [
+    "GOL! Segna {P}!",
+    "GOL di {P}! Che conclusione!",
+    "GOOOL! {P} la mette dentro!",
+    "GOL! Rete di {P}!",
+    "GOL! Ce l'ha fatta {P}!"
+   ]
+  },
+  "lead": {
+   "player": true,
+   "energy": 3,
+   "full": 20,
+   "lines": [
+    "GOL! {P} passa in vantaggio!",
+    "GOL! {P} è avanti!",
+    "GOL! {P} mette la freccia!",
+    "GOL! Sorpasso di {P}!",
+    "GOL! Adesso comanda {P}!"
+   ]
+  },
+  "equalizer": {
+   "player": true,
+   "energy": 3,
+   "full": 20,
+   "lines": [
+    "GOL! {P} pareggia!",
+    "GOL! {P} rimette tutto in parità!",
+    "GOL! Pareggio di {P}!",
+    "GOL! {P} la riprende!",
+    "GOL! Tutto da rifare, segna {P}!"
+   ]
+  },
+  "owngoal": {
+   "player": true,
+   "energy": 3,
+   "full": 20,
+   "lines": [
+    "AUTOGOL! Che disastro per {P}!",
+    "AUTOGOL di {P}!",
+    "AUTOGOL! {P} sbaglia porta!",
+    "AUTOGOL! Che pasticcio, {P}!",
+    "AUTOGOL! {P} vorrà dimenticarlo!"
+   ]
+  },
+  "endWin": {
+   "player": true,
+   "energy": 3,
+   "full": 20,
+   "lines": [
+    "Finisce qui! Vince {P}!",
+    "Triplice fischio! Vittoria per {P}!",
+    "È finita! {P} porta a casa la partita!",
+    "Fine partita! Ha vinto {P}!",
+    "Tutto finito, festa per {P}!"
+   ]
+  },
+  "endDraw": {
+   "player": false,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "Finisce in parità!",
+    "Triplice fischio, nessun vincitore!",
+    "È finita, pareggio giusto!",
+    "Fine partita, tutto pari! Che battaglia!",
+    "Si chiude in parità, che partita!"
+   ]
+  },
+  "shot": {
+   "player": true,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "Tiro di {P}!",
+    "{P} ci prova!",
+    "Conclusione di {P}!",
+    "{P} calcia verso la porta!",
+    "Che botta di {P}!"
+   ]
+  },
+  "save": {
+   "player": true,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "Parata di {P}!",
+    "{P} la blocca!",
+    "Che intervento di {P}!",
+    "{P} dice di no!",
+    "Respinto da {P}!"
+   ]
+  },
+  "steal": {
+   "player": true,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "Palla rubata da {P}!",
+    "{P} recupera il pallone!",
+    "Che recupero di {P}!",
+    "{P} gliela porta via!",
+    "Intercetta {P}!"
+   ]
+  },
+  "danger": {
+   "player": true,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "{P} è davanti alla porta!",
+    "Attenzione, arriva {P}!",
+    "Pericolo! {P} è lì!",
+    "Occasione per {P}!",
+    "{P} può fare male!"
+   ]
+  },
+  "possession": {
+   "player": true,
+   "energy": 1,
+   "full": 10,
+   "lines": [
+    "Palla a {P}.",
+    "Ora ce l'ha {P}.",
+    "{P} prende il controllo.",
+    "Bel tocco di {P}.",
+    "{P} gestisce il pallone."
+   ]
+  },
+  "midfield": {
+   "player": true,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "{P} supera la metà campo!",
+    "{P} entra nell'altra metà!",
+    "{P} porta palla in avanti!",
+    "Ecco {P} in attacco!",
+    "{P} avanza con decisione!"
+   ]
+  },
+  "dominate": {
+   "player": true,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "{P} sta dominando!",
+    "Adesso è tutto {P}!",
+    "{P} ha in mano la partita!",
+    "Monologo di {P}!",
+    "Che controllo di {P}!"
+   ]
+  },
+  "struggle": {
+   "player": true,
+   "energy": 1,
+   "full": 10,
+   "lines": [
+    "{P} non trova la palla.",
+    "Momento difficile per {P}.",
+    "{P} deve svegliarsi!",
+    "Niente da fare per {P}.",
+    "Dov'è finito {P}?"
+   ]
+  },
+  "still": {
+   "player": true,
+   "energy": 1,
+   "full": 10,
+   "lines": [
+    "{P} è fermo.",
+    "{P} si è fermato.",
+    "Sveglia, {P}!",
+    "{P} immobile al suo posto.",
+    "{P} si è addormentato?"
+   ]
+  },
+  "miss": {
+   "player": false,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "Che occasione sprecata!",
+    "Ci è andato vicino!",
+    "Niente da fare, non entra!",
+    "Per un pelo!",
+    "Che peccato, quasi gol!"
+   ]
+  },
+  "clash": {
+   "player": false,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "Scontro tra i robot!",
+    "Bum! Che botta!",
+    "Si scontrano in pieno!",
+    "Contatto! Nessuno si tira indietro!",
+    "Metallo contro metallo!"
+   ]
+  },
+  "duel": {
+   "player": false,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "Che duello per la palla!",
+    "Spalla a spalla!",
+    "Nessuno molla un centimetro!",
+    "Lotta furiosa per il pallone!",
+    "Battaglia vera per il pallone!"
+   ]
+  },
+  "loose": {
+   "player": false,
+   "energy": 1,
+   "full": 10,
+   "lines": [
+    "Palla libera, chi la prende?",
+    "Nessuno sul pallone!",
+    "La palla è di nessuno!",
+    "Ecco un pallone vagante!",
+    "La palla rotola libera!"
+   ]
+  },
+  "restart": {
+   "player": false,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "E si riparte!",
+    "Di nuovo al centro, via!",
+    "Palla al centro, si ricomincia!",
+    "Pallone di nuovo in gioco!",
+    "Ripartiamo, chi segnerà adesso?"
+   ]
+  },
+  "prematch": {
+   "player": false,
+   "energy": 1,
+   "full": 10,
+   "lines": [
+    "I robot prendono posizione, tra poco si comincia.",
+    "Ultimi controlli sul campo, ci siamo quasi.",
+    "Palla al centro, robot ai loro posti.",
+    "Benvenuti alla partita di calcio dei robot!",
+    "Cresce la tensione, il calcio d'inizio è vicino."
+   ]
+  },
+  "waiting": {
+   "player": false,
+   "energy": 1,
+   "full": 10,
+   "lines": [
+    "I robot tornano ai loro posti.",
+    "Respiro profondo, si riparte tra poco.",
+    "Tutti al centro per ricominciare.",
+    "Il pubblico è ancora in piedi.",
+    "Chi segnerà il prossimo gol?"
+   ]
+  },
+  "filler": {
+   "player": false,
+   "energy": 1,
+   "full": 10,
+   "lines": [
+    "Ogni centimetro conta su questo campo.",
+    "Che partita tra questi piccoli giganti.",
+    "Gioco paziente, si aspetta il momento giusto.",
+    "Si sente la tensione qui dentro.",
+    "I due robot cercano spazio."
+   ]
+  },
+  "ready": {
+   "player": false,
+   "energy": 1,
+   "full": 5,
+   "lines": [
+    "Robot in campo, si aspetta il calcio d'inizio.",
+    "Due robot, una palla. Chi la vuole di più?",
+    "Batterie cariche, ruote pulite, quasi pronti.",
+    "Benvenuti al calcio dei robot!",
+    "Il campo è pronto, il pubblico è caldo."
+   ]
+  },
+  "set": {
+   "player": false,
+   "energy": 1,
+   "full": 5,
+   "lines": [
+    "Tutto pronto, tra poco il calcio d'inizio.",
+    "Palla al centro, robot pronti.",
+    "Allineati e in attesa, manca pochissimo.",
+    "Respiro profondo, robot. Ci siamo.",
+    "Ultimo controllo, sembra tutto a posto."
+   ]
+  },
+  "countdown": {
+   "player": false,
+   "energy": 3,
+   "full": 5,
+   "lines": [
+    "Tre, due, uno!",
+    "Ci siamo: tre, due, uno!",
+    "Conto alla rovescia: tre, due, uno!",
+    "Tre ... due ... uno!",
+    "Pronti: tre, due, uno!"
+   ]
+  },
+  "pause": {
+   "player": false,
+   "energy": 1,
+   "full": 5,
+   "lines": [
+    "Il gioco è fermo.",
+    "Una breve pausa.",
+    "Time out, tutti fermi!",
+    "La partita è in pausa.",
+    "Ci fermiamo un attimo."
+   ]
+  },
+  "resume": {
+   "player": false,
+   "energy": 2,
+   "full": 5,
+   "lines": [
+    "E si riparte!",
+    "Si torna a giocare!",
+    "Palla di nuovo in gioco!",
+    "Riprende la partita!",
+    "Eccoci, di nuovo in azione!"
+   ]
+  },
+  "time60": {
+   "player": false,
+   "energy": 2,
+   "full": 5,
+   "lines": [
+    "Manca un minuto!",
+    "Sessanta secondi alla fine!",
+    "Ultimo minuto in arrivo!",
+    "Ancora un minuto da giocare!",
+    "Solo un minuto al termine!"
+   ]
+  },
+  "time30": {
+   "player": false,
+   "energy": 2,
+   "full": 5,
+   "lines": [
+    "Trenta secondi alla fine!",
+    "Mezzo minuto da giocare!",
+    "Trenta secondi, il tempo stringe!",
+    "Il cronometro corre, trenta secondi!",
+    "Restano solo trenta secondi!"
+   ]
+  },
+  "time10": {
+   "player": false,
+   "energy": 3,
+   "full": 5,
+   "lines": [
+    "Dieci secondi alla fine!",
+    "Ultimi dieci secondi!",
+    "Dieci secondi, ora o mai più!",
+    "Ultimo assalto, dieci secondi!",
+    "Mancano dieci secondi!"
+   ]
+  },
+  "halftime": {
+   "player": false,
+   "energy": 2,
+   "full": 5,
+   "lines": [
+    "Siamo a metà partita!",
+    "Metà partita già andata!",
+    "Giro di boa della partita!",
+    "Metà del tempo, tutto ancora aperto!",
+    "A metà strada, tutto da giocare!"
+   ]
+  },
+  "shake": {
+   "player": false,
+   "energy": 2,
+   "full": 5,
+   "lines": [
+    "Giocatori, stretta di mano!",
+    "È il momento della stretta di mano!",
+    "Rispetto! Stringetevi la mano!",
+    "Una stretta di mano per chiudere.",
+    "Stretta di mano, alla prossima partita!"
+   ]
+  },
+  "corner": {
+   "player": false,
+   "energy": 2,
+   "full": 5,
+   "lines": [
+    "Palla bloccata nell'angolo!",
+    "Palla incastrata nell'angolo!",
+    "Mischia furiosa nell'angolo!",
+    "Nessuno riesce a liberarla!",
+    "Che confusione nell'angolo!"
+   ]
+  },
+  "lost": {
+   "player": false,
+   "energy": 1,
+   "full": 5,
+   "lines": [
+    "Dov'è finita la palla?",
+    "Non si vede più la palla!",
+    "Qualcuno vede la palla?",
+    "La palla è sparita!",
+    "Nessuna traccia del pallone!"
+   ]
+  }
+ },
+ "score": {
+  "0:0": "zero a zero",
+  "0:1": "zero a uno",
+  "0:2": "zero a due",
+  "0:3": "zero a tre",
+  "0:4": "zero a quattro",
+  "0:5": "zero a cinque",
+  "1:0": "uno a zero",
+  "1:1": "uno a uno",
+  "1:2": "uno a due",
+  "1:3": "uno a tre",
+  "1:4": "uno a quattro",
+  "1:5": "uno a cinque",
+  "2:0": "due a zero",
+  "2:1": "due a uno",
+  "2:2": "due a due",
+  "2:3": "due a tre",
+  "2:4": "due a quattro",
+  "2:5": "due a cinque",
+  "3:0": "tre a zero",
+  "3:1": "tre a uno",
+  "3:2": "tre a due",
+  "3:3": "tre a tre",
+  "3:4": "tre a quattro",
+  "3:5": "tre a cinque",
+  "4:0": "quattro a zero",
+  "4:1": "quattro a uno",
+  "4:2": "quattro a due",
+  "4:3": "quattro a tre",
+  "4:4": "quattro a quattro",
+  "4:5": "quattro a cinque",
+  "5:0": "cinque a zero",
+  "5:1": "cinque a uno",
+  "5:2": "cinque a due",
+  "5:3": "cinque a tre",
+  "5:4": "cinque a quattro",
+  "5:5": "cinque a cinque"
+ }
+}

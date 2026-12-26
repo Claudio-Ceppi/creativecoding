@@ -1,0 +1,477 @@
+{
+ "lang": "en",
+ "campione": true,
+ "note": "{P} = Player A / Player B; il risultato è un audio a parte (score)",
+ "keys": {
+  "start": {
+   "player": false,
+   "energy": 3,
+   "full": 20,
+   "lines": [
+    "Kick-off! Here we go!",
+    "And we are off! The ball is rolling!",
+    "The whistle blows, the match is on!",
+    "It starts! Motors humming, ball rolling!",
+    "Game on! Eyes on the yellow ball!"
+   ]
+  },
+  "goal": {
+   "player": true,
+   "energy": 3,
+   "full": 20,
+   "lines": [
+    "GOAL! {P} scores!",
+    "GOAL for {P}! What a finish!",
+    "GOOOAL! {P} puts it away!",
+    "GOAL! Back of the net, {P}!",
+    "GOAL! {P} does it!"
+   ]
+  },
+  "lead": {
+   "player": true,
+   "energy": 3,
+   "full": 20,
+   "lines": [
+    "GOAL! {P} takes the lead!",
+    "GOAL! {P} goes in front!",
+    "GOAL! And {P} is ahead!",
+    "GOAL! {P} moves ahead!",
+    "GOAL! {P} leads now!"
+   ]
+  },
+  "equalizer": {
+   "player": true,
+   "energy": 3,
+   "full": 20,
+   "lines": [
+    "GOAL! {P} levels it!",
+    "GOAL! {P} equalises!",
+    "GOAL! All square, thanks to {P}!",
+    "GOAL! {P} pulls level!",
+    "GOAL! {P} makes it level!"
+   ]
+  },
+  "owngoal": {
+   "player": true,
+   "energy": 3,
+   "full": 20,
+   "lines": [
+    "OWN GOAL! Oh no, {P}!",
+    "OWN GOAL by {P}! Disaster!",
+    "OWN GOAL! Wrong goal, {P}!",
+    "OWN GOAL! {P} will regret that!",
+    "OWN GOAL! Big mistake, {P}!"
+   ]
+  },
+  "endWin": {
+   "player": true,
+   "energy": 3,
+   "full": 20,
+   "lines": [
+    "Full time! {P} wins the match!",
+    "It is all over! Victory for {P}!",
+    "The final whistle! {P} takes it!",
+    "Full time! {P} is the winner today!",
+    "That is it! {P} wins!"
+   ]
+  },
+  "endDraw": {
+   "player": false,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "Full time! It ends in a draw!",
+    "The final whistle! Nobody wins today!",
+    "All over, honours even!",
+    "Full time! A draw, what a battle!",
+    "It finishes level! What a match!"
+   ]
+  },
+  "shot": {
+   "player": true,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "{P} shoots!",
+    "{P} lets it fly!",
+    "A shot from {P}!",
+    "{P} goes for goal!",
+    "{P} strikes it!"
+   ]
+  },
+  "save": {
+   "player": true,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "Saved by {P}!",
+    "{P} blocks it!",
+    "What a stop by {P}!",
+    "Denied by {P}!",
+    "{P} stands in the way!"
+   ]
+  },
+  "steal": {
+   "player": true,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "{P} steals it!",
+    "{P} wins the ball!",
+    "Turnover! {P} has it!",
+    "Snatched away by {P}!",
+    "{P} pinches it!"
+   ]
+  },
+  "danger": {
+   "player": true,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "{P} is right at the goal!",
+    "Danger! {P} is close!",
+    "Here comes {P}, big chance!",
+    "{P} knocking on the door!",
+    "Can {P} finish this?"
+   ]
+  },
+  "possession": {
+   "player": true,
+   "energy": 1,
+   "full": 10,
+   "lines": [
+    "{P} on the ball.",
+    "{P} has it now.",
+    "{P} takes control.",
+    "Nice touch from {P}.",
+    "{P} with the ball, where next?"
+   ]
+  },
+  "midfield": {
+   "player": true,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "{P} crosses halfway!",
+    "{P} is into the other half!",
+    "Over the halfway line, {P}!",
+    "{P} pushes forward!",
+    "{P} on the attack!"
+   ]
+  },
+  "dominate": {
+   "player": true,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "{P} is running the show!",
+    "It is all {P} right now!",
+    "Total control from {P}!",
+    "{P} owns this game!",
+    "One-way traffic, all {P}!"
+   ]
+  },
+  "struggle": {
+   "player": true,
+   "energy": 1,
+   "full": 10,
+   "lines": [
+    "{P} cannot reach the ball.",
+    "Tough moment for {P}.",
+    "{P} needs to wake up!",
+    "Nothing is working for {P}.",
+    "Where is {P} going?"
+   ]
+  },
+  "still": {
+   "player": true,
+   "energy": 1,
+   "full": 10,
+   "lines": [
+    "{P} has stopped moving.",
+    "{P} is standing still.",
+    "Wake up, {P}!",
+    "{P}, frozen on the spot.",
+    "Is {P} taking a nap?"
+   ]
+  },
+  "miss": {
+   "player": false,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "Oh, so close!",
+    "Not this time!",
+    "Nearly! What a chance!",
+    "The goal survives!",
+    "That was almost it!"
+   ]
+  },
+  "clash": {
+   "player": false,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "Crash! The robots collide!",
+    "Bang! Bumper to bumper!",
+    "They smash into each other!",
+    "Contact! Nobody backs down!",
+    "Metal meets metal!"
+   ]
+  },
+  "duel": {
+   "player": false,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "A real duel for the ball!",
+    "Shoulder to shoulder!",
+    "Nobody gives an inch!",
+    "Both robots fighting for it!",
+    "A proper wrestle here!"
+   ]
+  },
+  "loose": {
+   "player": false,
+   "energy": 1,
+   "full": 10,
+   "lines": [
+    "A loose ball now!",
+    "Nobody on the ball!",
+    "Free ball, who wants it?",
+    "The ball rolls free!",
+    "Up for grabs!"
+   ]
+  },
+  "restart": {
+   "player": false,
+   "energy": 2,
+   "full": 10,
+   "lines": [
+    "And play restarts!",
+    "Back to the centre, go!",
+    "We go again!",
+    "Here we go again!",
+    "Ball back in play!"
+   ]
+  },
+  "prematch": {
+   "player": false,
+   "energy": 1,
+   "full": 10,
+   "lines": [
+    "Robots getting into position, kick-off soon.",
+    "Final checks on the pitch, almost ready.",
+    "Ball to the centre, robots on their marks.",
+    "Welcome to robot football, the match starts in a moment.",
+    "The tension is building, kick-off is coming."
+   ]
+  },
+  "waiting": {
+   "player": false,
+   "energy": 1,
+   "full": 10,
+   "lines": [
+    "Robots back to their places.",
+    "Deep breath, the restart is coming.",
+    "Everybody resets for the kick-off.",
+    "The crowd is still buzzing.",
+    "Back to the centre spot, who strikes next?"
+   ]
+  },
+  "filler": {
+   "player": false,
+   "energy": 1,
+   "full": 10,
+   "lines": [
+    "Every centimetre counts on this pitch.",
+    "What a game of tiny giants.",
+    "Patient play, waiting for the moment.",
+    "You can feel the tension in here.",
+    "Both robots looking for space."
+   ]
+  },
+  "ready": {
+   "player": false,
+   "energy": 1,
+   "full": 5,
+   "lines": [
+    "Robots on the pitch, waiting for kick-off.",
+    "Two robots, one ball. Who wants it more?",
+    "Batteries charged, wheels clean, almost ready.",
+    "Welcome to robot football!",
+    "The pitch is set, the crowd is buzzing."
+   ]
+  },
+  "set": {
+   "player": false,
+   "energy": 1,
+   "full": 5,
+   "lines": [
+    "Everything in place, kick-off coming up.",
+    "Ball on the spot, robots ready.",
+    "Lined up and waiting, any second now.",
+    "Deep breaths, robots. Here it comes.",
+    "Final check, everything looks ready."
+   ]
+  },
+  "countdown": {
+   "player": false,
+   "energy": 3,
+   "full": 5,
+   "lines": [
+    "Three, two, one!",
+    "Here we go: three, two, one!",
+    "Counting down: three, two, one!",
+    "Three ... two ... one!",
+    "Get ready: three, two, one!"
+   ]
+  },
+  "pause": {
+   "player": false,
+   "energy": 1,
+   "full": 5,
+   "lines": [
+    "Play is stopped.",
+    "A short break now.",
+    "Time out, everybody freeze.",
+    "The match is paused.",
+    "We stop for a moment."
+   ]
+  },
+  "resume": {
+   "player": false,
+   "energy": 2,
+   "full": 5,
+   "lines": [
+    "And we are back!",
+    "Play goes on!",
+    "Ball in play again!",
+    "Back to business!",
+    "Here we go, back in action!"
+   ]
+  },
+  "time60": {
+   "player": false,
+   "energy": 2,
+   "full": 5,
+   "lines": [
+    "One minute to go!",
+    "Sixty seconds left!",
+    "The final minute is coming!",
+    "One minute left on the clock!",
+    "Just one minute remaining!"
+   ]
+  },
+  "time30": {
+   "player": false,
+   "energy": 2,
+   "full": 5,
+   "lines": [
+    "Thirty seconds to go!",
+    "Half a minute left!",
+    "Thirty seconds, time is running out!",
+    "The clock is ticking, thirty seconds!",
+    "Only thirty seconds remain!"
+   ]
+  },
+  "time10": {
+   "player": false,
+   "energy": 3,
+   "full": 5,
+   "lines": [
+    "Ten seconds left!",
+    "The last ten seconds!",
+    "Ten seconds, now or never!",
+    "Final push, ten seconds!",
+    "Ten seconds to go!"
+   ]
+  },
+  "halftime": {
+   "player": false,
+   "energy": 2,
+   "full": 5,
+   "lines": [
+    "Halfway through the match!",
+    "Half the match is gone!",
+    "We are at the halfway mark!",
+    "Half time on the clock, all to play for!",
+    "Halfway there, still all to play for!"
+   ]
+  },
+  "shake": {
+   "player": false,
+   "energy": 2,
+   "full": 5,
+   "lines": [
+    "Players, shake hands!",
+    "Time for the handshake!",
+    "Respect! Shake hands, see you next match!",
+    "A handshake to close the game.",
+    "Shake hands for the next match!"
+   ]
+  },
+  "corner": {
+   "player": false,
+   "energy": 2,
+   "full": 5,
+   "lines": [
+    "Stuck in the corner!",
+    "Trapped in the corner!",
+    "A scramble in the corner!",
+    "Nobody can free it!",
+    "Jammed in the corner, chaos!"
+   ]
+  },
+  "lost": {
+   "player": false,
+   "energy": 1,
+   "full": 5,
+   "lines": [
+    "Where is the ball?",
+    "We have lost the ball!",
+    "Can anybody see the ball?",
+    "The ball has vanished!",
+    "No sign of the ball!"
+   ]
+  }
+ },
+ "score": {
+  "0:0": "zero to zero",
+  "0:1": "zero to one",
+  "0:2": "zero to two",
+  "0:3": "zero to three",
+  "0:4": "zero to four",
+  "0:5": "zero to five",
+  "1:0": "one to zero",
+  "1:1": "one to one",
+  "1:2": "one to two",
+  "1:3": "one to three",
+  "1:4": "one to four",
+  "1:5": "one to five",
+  "2:0": "two to zero",
+  "2:1": "two to one",
+  "2:2": "two to two",
+  "2:3": "two to three",
+  "2:4": "two to four",
+  "2:5": "two to five",
+  "3:0": "three to zero",
+  "3:1": "three to one",
+  "3:2": "three to two",
+  "3:3": "three to three",
+  "3:4": "three to four",
+  "3:5": "three to five",
+  "4:0": "four to zero",
+  "4:1": "four to one",
+  "4:2": "four to two",
+  "4:3": "four to three",
+  "4:4": "four to four",
+  "4:5": "four to five",
+  "5:0": "five to zero",
+  "5:1": "five to one",
+  "5:2": "five to two",
+  "5:3": "five to three",
+  "5:4": "five to four",
+  "5:5": "five to five"
+ }
+}
