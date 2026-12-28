@@ -8,7 +8,7 @@ Progetto DUO: uno specimen interattivo del carattere LL Autoscape, con due robot
 
 ---
 
-## [Landing page — Specimen LL Autoscape](https://claudio-ceppi.github.io/creativecoding/Landingpage/)
+## [Landing page — Specimen LL Autoscape](https://claudio-ceppi.github.io/creativecoding/landingpage/)
 *LL Autoscape Straight Var — Lineto*  
 Sito specimen del carattere: storia, prova del testo, glifi e una partita tra due robot, con audio da stadio e replay dei gol.  
 **Interazione:** scroll tra le sezioni · pinch con la mano davanti alla webcam · QR code per collegare i telefoni  

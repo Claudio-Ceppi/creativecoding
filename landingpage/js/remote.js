@@ -10,7 +10,7 @@ import { BROKERS, TOPIC, firstBroker, mqtt } from './relay.js';
 
 /* Indirizzo online di controller.html (es. GitHub Pages). Vuoto = il telefono lo apre dal computer
    (serve la stessa rete). Con l'indirizzo online il telefono può stare su qualunque rete con internet. */
-export const CONTROLLER_URL='https://claudio-ceppi.github.io/creativecoding/Landingpage/controller.html';
+export const CONTROLLER_URL='https://claudio-ceppi.github.io/creativecoding/landingpage/controller.html';
 const LOST=6;          // s senza messaggi dal telefono (che ne manda uno ogni 2 s) → "Disconnected"
 
 const load=src=>new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s) });

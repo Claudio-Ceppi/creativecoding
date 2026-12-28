@@ -21,7 +21,7 @@ tranne nei casi indicati sotto. Rispondi in italiano. Argomenti facoltativi: $AR
    `https://github.com/Claudio-Ceppi/creativecoding.git`. Se no, fermati e dillo.
 2. **Cosa è cambiato**: `git status --porcelain` e `git diff --stat`.
    - Nessuna modifica in `robocalcio/` → dillo e fermati (niente commit vuoti).
-   - Modifiche anche **fuori** da `robocalcio/` (Landingpage, controller, README…) → elencale
+   - Modifiche anche **fuori** da `robocalcio/` (landingpage, controller, README…) → elencale
      e chiedi se vanno pubblicate anche quelle. Di base si pubblica solo `robocalcio/`.
 3. **Controlli prima di pubblicare** (la repository è pubblica):
    - chiavi API scritte nei file nuovi o modificati (`gsk_…`, `sk-ant-…`, `xai-…`, `sk_…` di ElevenLabs,
