@@ -1,51 +1,51 @@
 <p><img src="readme/creative-coding.svg" width="100%" alt="Creative coding"></p>
 
-# Progetto DUO
+# DUO project
 
-Uno specimen interattivo del carattere LL Autoscape, con due robot micro:bit che si sfidano a calcio guidati dai telefoni.
+An interactive specimen of the LL Autoscape typeface, with two micro:bit robots playing football against each other, driven from phones.
 
 Luca Mazzola, Claudio Ceppi  
-Corso di creative coding, CV524  
+Creative coding course, CV524  
 SUPSI 2026
 
 <br>
 
 <a href="https://claudio-ceppi.github.io/creativecoding/landingpage/"><img src="readme/landing-page.svg" width="100%" alt="Landing page"></a>
 
-### Specimen LL Autoscape
+### LL Autoscape specimen
 
-Sito specimen del carattere: storia, prova del testo, glifi e una partita tra due robot, con audio da stadio e replay dei gol.
+Specimen website for the typeface: history, type tester, glyphs and a match between two robots, with stadium audio and goal replays.
 
-**Interazione**  
-Scroll tra le sezioni, pinch con la mano davanti alla webcam, QR code per collegare i telefoni.
+**Interaction**  
+Scroll through the sections, pinch with your hand in front of the webcam, scan the QR codes to connect the phones.
 
-**Tecnologia**  
+**Technology**  
 Three.js, MediaPipe Hands, PeerJS, micro:bit
 
-[Apri la landing page](https://claudio-ceppi.github.io/creativecoding/landingpage/)
+[Open the landing page](https://claudio-ceppi.github.io/creativecoding/landingpage/)
 
 <br>
 
 <a href="https://claudio-ceppi.github.io/creativecoding/controller/"><img src="readme/controller.svg" width="100%" alt="Controller"></a>
 
-### Telecomando
+### Remote control
 
-Da aprire sul telefono per guidare un robot: sterzo, acceleratore, luci e display del micro:bit.
+Open it on a phone to drive a robot: steering, throttle, lights and micro:bit display.
 
-[Apri il controller](https://claudio-ceppi.github.io/creativecoding/controller/)
+[Open the controller](https://claudio-ceppi.github.io/creativecoding/controller/)
 
 <br>
 
 <a href="https://claudio-ceppi.github.io/creativecoding/robocalcio/"><img src="readme/robo-calcio.svg" width="100%" alt="Robo Calcio"></a>
 
-### Poster live
+### Live poster
 
-Poster quadrato che si anima in tempo reale con il font variabile mentre due robot giocano a calcio su un tavolo ripreso dall'alto: peso e spaziatura seguono la palla, gol, replay, telecronista e tifosi.
+A square poster that animates in real time with the variable font while two robots play football on a table filmed from above: weight and spacing follow the ball, with goals, replays, a commentator and fans.
 
-**Interazione**  
-Camera dall'alto (AprilTag sui robot, palla riconosciuta per colore), stretta di mano per la partita successiva, pannello con `C`.
+**Interaction**  
+Overhead camera (AprilTags on the robots, ball recognised by colour), a handshake to start the next match, settings panel with `C`.
 
-**Tecnologia**  
+**Technology**  
 js-aruco2, MediaPipe Hands, fontkit, Web Audio, WebCodecs
 
-[Apri il poster](https://claudio-ceppi.github.io/creativecoding/robocalcio/)
+[Open the poster](https://claudio-ceppi.github.io/creativecoding/robocalcio/)
