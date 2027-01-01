@@ -282,7 +282,7 @@ export const Glyphs={
      linee metriche misurate sulle lettere al peso attuale, nomi a sinistra e valori a destra sulla stessa riga,
      coppia centrata sull'inchiostro, linee verticali solo sui bordi dell'inchiostro di ogni lettera, nodi e maniglie arancio */
   draw(){ const svg=$('#gBig'); const W=svg.getBoundingClientRect().width; if(!W) return; const LW0=Math.max(1,2*W/540), z=(W-LW0)/540, H=376*z+LW0; svg.style.height=H+'px'; setVB(svg,W,H);
-    const c=this.sel, u=isChar(c), up=c.toUpperCase(), lo=c.toLowerCase(), pair=u&&up!==lo&&G.has(up)&&G.has(lo)?[up,lo]:[c,c];
+    const c=this.sel, u=isChar(c), up=c.toUpperCase(), lo=c.toLowerCase(), pair=u&&up!==lo&&G.has(up)&&G.has(lo)?[up,lo]:[c];   // coppia solo se maiuscola e minuscola sono diverse, altrimenti un glifo solo
     const LWp=LW0, PS=11*z, pad=LWp/2, x0=pad, y0=pad, IW=W-2*pad, IH=H-2*pad, w=this.w;   // cornice esattamente sui bordi della colonna
     const chM=9.8*z, fl=chM/.64, capM=fl*.7, wl=114, NAMES=['Ascender','Cap height','X-height','Baseline','Descender'];
     const MIN=G.has('−')?'−':'-', numW=this.ink(MIN+'000',wl,fl).right, labW=Math.max(...NAMES.map(n=>this.ink(n,wl,fl).right)), gx0=x0+PS+labW+PS, GW=x0+IW-PS-numW-PS-gx0;
@@ -290,7 +290,7 @@ export const Glyphs={
     const gl=pair.map(ch=>G.get(ch,w)), bb=ch=>G.has(ch)?G.get(ch,w):null;
     const cH=(bb('H')||{maxY:700}).maxY, xH=(bb('x')||{maxY:500}).maxY, asc=Math.max(...['h','l','d','b'].map(ch=>(bb(ch)||{maxY:0}).maxY)), dsc=Math.min(...['p','q','g'].map(ch=>(bb(ch)||{minY:0}).minY));
     const metrics=[...(asc-cH>12?[['Ascender',asc]]:[]),['Cap height',cH],['X-height',xH],['Baseline',0],['Descender',dsc]];
-    const ink0=gl[0].empty?0:gl[0].minX, ink1=gl[1].empty?640:gl[1].maxX, inkW=640+this.tr+ink1-ink0;
+    const gz=gl[gl.length-1], ink0=gl[0].empty?0:gl[0].minX, ink1=gz.empty?640:gz.maxX, inkW=(gl.length-1)*(640+this.tr)+ink1-ink0;
     let ox=gx0+(GW-inkW*sc)/2-ink0*sc; const vx=[], glyphs=[];
     gl.forEach((g,i)=>{ if(!g.empty){ glyphs.push(`<path d="${G.d(g,ox,base,sc)}" fill="#000"/>`+marksSVG(g,ox,base,sc,{r:4.6*z,q:4*z,lw:f2(1.5*z),col:ORANGE})); vx.push(ox+g.minX*sc,ox+g.maxX*sc) } ox+=(640+(i===0?this.tr:0))*sc });
     const ln=(x1,y1,x2,y2)=>`<line x1="${f2(x1)}" y1="${f2(y1)}" x2="${f2(x2)}" y2="${f2(y2)}" stroke="${GRID}" stroke-width="${f2(LWp)}"/>`;
