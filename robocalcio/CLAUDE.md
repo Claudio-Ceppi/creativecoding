@@ -1,6 +1,6 @@
 # Robo Calcio — LL Autoscape live specimen (contesto per Claude)
 
-Progetto del corso di creative coding SUPSI BA Visual Communication (Luca Mazzola & Claudio Ceppi).
+Progetto del corso di creative coding SUPSI BA Visual Communication (Claudio Ceppi & Luca Mazzola).
 Performance di 60–90 s: due robot telecomandati giocano a calcio su un tavolo 60×60 cm ripreso da una camera dall'alto.
 Il poster quadrato (`index.html`) si anima in tempo reale con il font variabile **LL Autoscape** (Lineto) in base a quello che la camera vede.
 
