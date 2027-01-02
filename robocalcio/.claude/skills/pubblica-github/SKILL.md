@@ -6,9 +6,9 @@ disable-model-invocation: true
 
 # /pubblica-github
 
-Pubblica il poster Robo Calcio: commit e push della cartella `robocalcio/` nella repository
+Pubblica la visual Autogoal: commit e push della cartella `robocalcio/` nella repository
 `Claudio-Ceppi/creativecoding` (ramo `main`). GitHub Pages ricostruisce il sito da `main`:
-il poster online è https://claudio-ceppi.github.io/creativecoding/robocalcio/
+la visual online è https://claudio-ceppi.github.io/creativecoding/robocalcio/
 
 Scrivere `/pubblica-github` è già il permesso di fare commit e push: non chiedere conferma,
 tranne nei casi indicati sotto. Rispondi in italiano. Argomenti facoltativi: $ARGUMENTS
@@ -34,8 +34,8 @@ tranne nei casi indicati sotto. Rispondi in italiano. Argomenti facoltativi: $AR
 4. **Aggiorna dalla rete**: `git pull --rebase --autostash` (il compagno può aver pubblicato
    qualcosa). In caso di conflitto fermati e spiega quali file sono in conflitto.
 5. **Commit**: `git add -A robocalcio` (più le altre cartelle se approvate al passo 2).
-   Messaggio in italiano, una riga corta come gli altri della repo (es. "Robocalcio: palla
-   riconosciuta anche in ombra"), che dica cosa cambia per chi usa il poster, non i nomi
+   Messaggio in italiano, una riga corta come gli altri della repo (es. "Autogoal: palla
+   riconosciuta anche in ombra"), che dica cosa cambia per chi usa la visual, non i nomi
    delle funzioni. Il commit termina con la riga di attribuzione indicata dal sistema
    (`Co-Authored-By: …`), se presente.
 6. **Push**: `git push origin main`.

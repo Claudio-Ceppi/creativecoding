@@ -1,6 +1,6 @@
 # Campione delle frasi registrate (tappa C.1)
 
-5 frasi per momento, scritte direttamente in ciascuna lingua. `{P}` diventa **Player A** e **Player B** (una registrazione per ciascuno). Il risultato non è mai nella frase: dopo un gol si sente un audio a parte ("two to one" / "due a uno", da 0:0 a 5:5). Energia: 3 esplosiva, 2 viva, 1 calma (come nel poster).
+5 frasi per momento, scritte direttamente in ciascuna lingua. `{P}` diventa **Player A** e **Player B** (una registrazione per ciascuno). Il risultato non è mai nella frase: dopo un gol si sente un audio a parte ("two to one" / "due a uno", da 0:0 a 5:5). Energia: 3 esplosiva, 2 viva, 1 calma (come nella visual).
 
 | Momento | Energia | Inglese | Italiano |
 |---|---|---|---|

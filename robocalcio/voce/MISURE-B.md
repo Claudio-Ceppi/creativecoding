@@ -2,7 +2,7 @@
 
 Streaming PCM float32, 5 frasi brevi (3 Jett en_us, 2 Lorenzo it), 3 giri ciascuna.
 "Primo suono" = primo campione sopra 0,02 di ampiezza, contando che il silenzio prima va suonato.
-Durata delle frasi ~3 s. Nei due casi il poster era aperto in Firefox con la camera accesa (UVCAssistant attivo).
+Durata delle frasi ~3 s. Nei due casi la visual era aperta in Firefox con la camera accesa (UVCAssistant attivo).
 
 | Caso | Silenzio iniziale | Primo suono mediana / max | Frase pronta mediana / max |
 |---|---|---|---|
@@ -21,4 +21,4 @@ mentre genera, Ollama ~8,5 GB. Dopo: Gemma scaricata (`keep_alive: 0`), voce spe
 Senza silenzio iniziale l'inizio è pulito (primi 20 ms ≤ 0,05 di ampiezza, nessun clic).
 File di prova: `voce/prove/` (16 bit 44,1 kHz, nessun campione al limite, picchi da −2 a −11 dBFS).
 
-**Manca**: fotogrammi/s del poster e letture/s del tracking durante b) (righe `[prestazioni]` del tasto L).
+**Manca**: fotogrammi/s della visual e letture/s del tracking durante b) (righe `[prestazioni]` del tasto L).

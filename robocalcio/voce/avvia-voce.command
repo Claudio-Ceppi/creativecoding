@@ -1,5 +1,5 @@
 #!/bin/bash
-# Robo Calcio: avvia la voce ZONOS3 (server locale su 127.0.0.1:1919).
+# Autogoal: avvia la voce ZONOS3 (server locale su 127.0.0.1:1919).
 # Doppio clic nel Finder. Se il server è già acceso non fa niente.
 # Per fermarlo: in questa finestra premi Ctrl+C (oppure chiudi la finestra).
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Robo Calcio · aiutante della voce ZONOS3 (solo libreria standard, Python 3.9+).
+"""Autogoal · aiutante della voce ZONOS3 (solo libreria standard, Python 3.9+).
 
 Parte da solo all'accensione del Mac (LaunchAgent ch.robocalcio.voce, vedi voce/VERSIONI.md) e pesa pochi MB.
 Il poster, quando si apre (e poi ogni minuto), gli chiede POST /accendi: se la voce ZONOS3 è spenta la accende
@@ -140,5 +140,5 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     signal.signal(signal.SIGTERM, lambda *a: (stop("aiutante chiuso"), os._exit(0)))
     threading.Thread(target=watchdog, daemon=True).start()
-    say("aiutante della voce su http://%s:%d (spegne la voce dopo %d s senza poster)" % (HOST, PORT, IDLE))
+    say("aiutante della voce su http://%s:%d (spegne la voce dopo %d s senza visual)" % (HOST, PORT, IDLE))
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()

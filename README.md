@@ -52,9 +52,9 @@ Open it on a phone to drive a robot: steering, throttle, lights and micro:bit di
 
 <a href="https://claudio-ceppi.github.io/creativecoding/robocalcio/"><img src="readme/autogoal.svg" width="100%" alt="Autogoal"></a>
 
-### Live poster
+### The visual
 
-A square poster that animates in real time with the variable font while two robots play football on a table filmed from above: weight and spacing follow the ball, with goals, replays, a commentator and fans.
+A square visual that animates in real time with the variable font while two robots play football on a table filmed from above: weight and spacing follow the ball, with goals, replays, a commentator and fans.
 
 **Interaction**  
 Overhead camera (AprilTags on the robots, ball recognised by colour), a handshake to start the next match, settings panel with `C`.
@@ -62,7 +62,7 @@ Overhead camera (AprilTags on the robots, ball recognised by colour), a handshak
 **Technology**  
 js-aruco2, MediaPipe Hands, fontkit, Web Audio, WebCodecs
 
-[Open the poster](https://claudio-ceppi.github.io/creativecoding/robocalcio/)
+[Open the visual](https://claudio-ceppi.github.io/creativecoding/robocalcio/)
 
 <br>
 

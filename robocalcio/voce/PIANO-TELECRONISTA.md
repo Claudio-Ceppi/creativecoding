@@ -11,11 +11,11 @@ Computer: MacBook Pro M4 Pro, 24 GB di RAM.
 
 | Ruolo | Chi | Quando |
 |---|---|---|
-| Occhi | il tracking del poster (`Cam`, `G`) | sempre |
+| Occhi | il tracking della visual (`Cam`, `G`) | sempre |
 | Frasi d'azione | audio già registrati con ZONOS3-Mini | gol, tiri, parate, contrasti, palla rubata, tempo |
 | Cervello | Gemma in Ollama, modello `gemma4:12b-mlx` (già installato) | solo nei momenti calmi |
 | Voce dal vivo | ZONOS3-Mini, server locale su 127.0.0.1:1919 | legge le frasi di Gemma |
-| Riserva | voce del Mac (già nel poster) | se manca tutto il resto |
+| Riserva | voce del Mac (già nella visual) | se manca tutto il resto |
 
 **Perché l'azione è pre-registrata:** a 28 cm/s la palla va dal centro alla porta in circa 0,9 s. Testo + voce generati sul
 momento arriverebbero dopo. Non provare a generare dal vivo le frasi d'azione.
@@ -34,7 +34,7 @@ Non mandare mai immagini della camera a un modello: solo dati.
 ## Tappa B: installare e misurare la voce
 
 1. Controlla `uname -m`, memoria, spazio libero, `git`, `uv`, `ollama list`. Dimmi cosa manca, quanto pesano i download e chiedi il via prima di installare.
-2. Installa **fuori dal repository del poster**, in `~/robocalcio-voce/`:
+2. Installa **fuori dal repository della visual**, in `~/robocalcio-voce/`:
    ```bash
    mkdir -p ~/robocalcio-voce && cd ~/robocalcio-voce
    git clone https://github.com/Zyphra/ZONOS3-Mini.git && cd ZONOS3-Mini
@@ -60,12 +60,12 @@ Non mandare mai immagini della camera a un modello: solo dati.
    - italiano: Lorenzo, Ginevra.
    Genera anche "Player A" e "Player B" in italiano: la pronuncia deve essere chiara.
 7. Misura: tempo al primo suono e tempo totale per 5 frasi brevi, 3 volte ciascuna, in due situazioni:
-   a) Mac libero; b) poster acceso con la camera (lo apro io) e Gemma che scrive nello stesso momento.
-   Nel caso b) chiedimi anche la riga `[prestazioni]` del tasto L: il poster deve restare vicino a 60 fotogrammi/s e il tracking a circa 30 letture/s.
+   a) Mac libero; b) visual accesa con la camera (la apro io) e Gemma che scrive nello stesso momento.
+   Nel caso b) chiedimi anche la riga `[prestazioni]` del tasto L: la visual deve restare vicina a 60 fotogrammi/s e il tracking a circa 30 letture/s.
 
 **STOP:** tabella delle misure, file da ascoltare, e io scelgo le due voci.
 
-Regola di scelta: se nel caso b) il primo suono arriva oltre 1,5 s o il poster rallenta, si rinuncia alla voce dal vivo e anche i momenti calmi
+Regola di scelta: se nel caso b) il primo suono arriva oltre 1,5 s o la visual rallenta, si rinuncia alla voce dal vivo e anche i momenti calmi
 usano audio registrati (Gemma scrive le frasi prima, non durante). Prova prima un modello Gemma più piccolo (per esempio `gemma4:e4b`), chiedendomelo.
 Qwen3-TTS è solo un'alternativa se nessuna voce ZONOS3 ci piace: non ha voci italiane di madrelingua tra quelle pronte.
 
@@ -87,17 +87,17 @@ Qwen3-TTS è solo un'alternativa se nessuna voce ZONOS3 ci piace: non ha voci it
 
 **STOP:** ascolto i gol e un campione degli altri.
 
-## Tappa D: collegare tutto al poster
+## Tappa D: collegare tutto alla visual
 
-In `index.html`, solo in `CONFIG`, `DEFAULTS`, `Comm`, `Voice` e nel pannello "Commentatore e voce". **Non toccare `Cam`, il tracking, la grafica del poster.**
+In `index.html`, solo in `CONFIG`, `DEFAULTS`, `Comm`, `Voice` e nel pannello "Commentatore e voce". **Non toccare `Cam`, il tracking, la grafica della visual.**
 
 1. `Clips`: carica l'elenco della lingua scelta; tiene decodificati i gol, le altre frasi si decodificano in anticipo una per tipo (come fa `Crowd`). Suona su `Snd.bus('voice')`.
    Sacchetto mescolato per chiave + giocatore: nessuna ripetizione finché ce ne sono altre.
-2. Per le chiavi d'azione `Comm` sceglie prima un audio e scrive sul poster **lo stesso testo** che si sente (più il risultato, scritto "2 : 1").
+2. Per le chiavi d'azione `Comm` sceglie prima un audio e scrive sulla visual **lo stesso testo** che si sente (più il risultato, scritto "2 : 1").
 3. Coda con priorità: gol/autogol/fine > tiro/parata > pericolo/occasione > contrasto/palla rubata > possesso > riempitivo.
    - Gol, autogol e fine interrompono subito qualsiasi frase; un tiro o una parata interrompono solo riempitivo e possesso.
    - Una frase in attesa da più di 2,5 s si scarta. Al massimo una in attesa: vince la più importante, a parità la più recente.
-   - Le frasi scartate non compaiono sul poster. Il risultato detto dopo un gol fa parte della stessa frase.
+   - Le frasi scartate non compaiono sulla visual. Il risultato detto dopo un gol fa parte della stessa frase.
 4. Momenti calmi (`filler`, `waiting`, `prematch`), nuova voce `zonos` in `Voice`:
    - `S.commMode='ollama'`, modello `gemma4:12b-mlx`; una frase di massimo 12-15 parole, ultime 5 frasi da non ripetere, nessun fatto fuori dai dati;
    - **una frase già pronta in anticipo** (testo e audio), preparata mentre nessuno parla; una richiesta alla volta;
@@ -116,7 +116,7 @@ In `index.html`, solo in `CONFIG`, `DEFAULTS`, `Comm`, `Voice` e nel pannello "C
 ## Tappa E: partita vera
 
 1. Partita intera con camera e robot; poi la stessa con il **Wi-Fi spento**; poi senza server della voce; poi senza Ollama. In tutti i casi il telecronista deve parlare.
-2. Da misurare: gol → voce entro 0,2 s, azione entro 0,3 s, nessuna frase più vecchia di 2,5 s, poster vicino a 60 fotogrammi/s, nessuna frase ripetuta.
+2. Da misurare: gol → voce entro 0,2 s, azione entro 0,3 s, nessuna frase più vecchia di 2,5 s, visual vicina a 60 fotogrammi/s, nessuna frase ripetuta.
 3. Tara le soglie con "Salva misure". Aggiorna `CLAUDE.md` e `LEGGIMI.md`. Scrivi una lista di controllo per il giorno della performance
    (Ollama acceso, `avvia-voce.command`, volume, Chrome, un clic sulla pagina, partita di prova).
 

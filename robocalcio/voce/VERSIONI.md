@@ -1,6 +1,6 @@
 # Voce ZONOS3-Mini: versioni installate (tappa B, 23/12/2026)
 
-Installata in `~/robocalcio-voce/ZONOS3-Mini/` (fuori dal repository del poster). Niente di questo entra nel repository.
+Installata in `~/robocalcio-voce/ZONOS3-Mini/` (fuori dal repository della visual). Niente di questo entra nel repository.
 
 ## Codice
 

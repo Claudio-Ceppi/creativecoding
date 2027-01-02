@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Robo Calcio — LL Autoscape Live Specimen</title>
+<title>Autogoal — LL Autoscape Live Specimen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Font di riserva (solo se i file Autoscape non sono presenti). Variabile anche lui, così l'animazione resta visibile. -->
@@ -176,7 +176,7 @@ html.picking,html.picking *{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http
 <div id="drop">Rilascia qui i file del font Autoscape (.ttf / .otf / .woff2)</div>
 
 <div id="help"><div class="box">
-  <h2>Robo Calcio — comandi</h2>
+  <h2>Autogoal — comandi</h2>
   <table>
     <tr><td><kbd>Spazio</kbd></td><td>3‑2‑1 e calcio d'inizio subito · pausa / riprendi · a fine partita: nuova partita</td></tr>
     <tr><td><kbd>R</kbd></td><td>Reset partita (mantiene il punteggio totale) · <kbd>Shift</kbd>+<kbd>R</kbd> azzera anche il totale</td></tr>
@@ -186,7 +186,7 @@ html.picking,html.picking *{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http
     <tr><td><kbd>M</kbd></td><td>Apre i marker stampabili</td></tr>
     <tr><td><kbd>P</kbd></td><td>Pipetta: clicca sulla palla nella camera per prenderne il colore (<kbd>Esc</kbd> annulla)</td></tr>
     <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>E</kbd></td><td>Test: gol A · gol B · autogol di B · fine partita</td></tr>
-    <tr><td><kbd>Z</kbd></td><td>Test: specimen a tutto poster (mentre si gioca)</td></tr>
+    <tr><td><kbd>Z</kbd></td><td>Test: specimen a tutta visual (mentre si gioca)</td></tr>
     <tr><td><kbd>D</kbd></td><td>Rilevamento (campo, robot, palla) sulla camera grande</td></tr>
     <tr><td><kbd>T</kbd></td><td>Registro degli eventi del telecronista e velocità misurate</td></tr>
     <tr><td><kbd>→</kbd> <kbd>←</kbd></td><td>Finale: statistica successiva / precedente</td></tr>
@@ -224,7 +224,7 @@ html.picking,html.picking *{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http
 
   <details class="sec" id="secView" open><summary>Schermo</summary>
   <div class="row btns"><button id="bFull">⛶ Schermo intero (O)</button></div>
-  <div class="row"><label><input type="checkbox" id="cCamSide"> camera accanto al poster</label></div>
+  <div class="row"><label><input type="checkbox" id="cCamSide"> camera accanto alla visual</label></div>
   <div class="row btns"><button id="bOverlay">Rilevamento sulla camera grande (D)</button></div>
   <div class="row"><label class="vl">Posizione</label><select id="sCamPos" style="flex:1"><option value="left">a sinistra / sopra</option><option value="right">a destra / sotto</option></select></div>
   </details>
@@ -312,7 +312,7 @@ html.picking,html.picking *{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http
   <details class="sec" id="secFx"><summary>Effetti e prove</summary>
   <div class="row"><label class="grow"><input type="checkbox" id="cReplay"> replay dopo ogni gol</label><button id="bReplayNow">Prova</button></div>
   <div class="row"><label class="grow"><input type="checkbox" id="cSponsor"> sponsor (1 volta a partita)</label><button id="bSponsorNow">Prova</button></div>
-  <div class="hint">Replay e sponsor si vedono solo con la camera accanto al poster.</div>
+  <div class="hint">Replay e sponsor si vedono solo con la camera accanto alla visual.</div>
   <div class="row"><label><input type="checkbox" id="cFingers"> punte delle dita</label></div>
   <div class="hint" id="fingerStat"></div>
   <h4>Apri adesso (5 s)</h4>
@@ -4621,7 +4621,7 @@ const Cam={
     if(dx>=0||Math.abs(dx)<Math.abs(dy)*.5) return false;   // già giusto, o porte in alto/basso (non c'è sinistra/destra)
     S.corners=[c[2],c[3],c[0],c[1]]; S.fieldFlip=false;
     S.aAttacks=S.aAttacks==='right'?'left':'right';          // stessa porta fisica per ciascun robot
-    console.log('[campo] verso girato come l\'immagine: porta sinistra della camera = sinistra del poster'); return true;
+    console.log('[campo] verso girato come l\'immagine: porta sinistra della camera = sinistra della visual'); return true;
   },
   setZoom(z){ z=clamp(Number(z)||1,1,3); if(this.zoomCap){ S.camZoom=z; return } this.moveCrop(()=>{ S.camZoom=z }) },
   // trascinare il quadrato con la mano (anteprima del pannello o camera accanto al poster): si "prende" l'immagine e la si sposta
@@ -4760,7 +4760,7 @@ const Cam={
       // Safari (e Chrome vecchi) non dicono se è accesa e non la possono spegnere: con l'iPhone avviso una volta
       if(first&&this.phone&&st.faceFraming===undefined){ this.afMsg='non controllabile da questo browser: spegnila in Centro di Controllo → Effetti video';
         console.warn('[camera] iPhone: il browser non può spegnere l\'Inquadratura automatica (Center Stage)');
-        setTimeout(()=>toast('Camera iPhone: se l\'immagine si ingrandisce da sola, Centro di Controllo (in alto a destra) → Effetti video → spegni Inquadratura automatica. Questo browser non lo può fare dal poster (Chrome sì).',10),2500) }
+        setTimeout(()=>toast('Camera iPhone: se l\'immagine si ingrandisce da sola, Centro di Controllo (in alto a destra) → Effetti video → spegni Inquadratura automatica. Questo browser non lo può fare dalla visual (Chrome sì).',10),2500) }
       return }
     const adv={}; if(st.faceFraming===true) adv.faceFraming=false; if(st.backgroundBlur===true) adv.backgroundBlur=false;
     this._noFx=adv; await this.applyCam();
@@ -4769,7 +4769,7 @@ const Cam={
       this.afMsg='ACCESA: spegnila dal Centro di Controllo → Effetti video';
       if(!this._afWarn){ this._afWarn=true; console.warn('[camera] effetti automatici accesi',{faceFraming:s2.faceFraming,backgroundBlur:s2.backgroundBlur});
         toast('La camera ha '+(s2.faceFraming===true?'l\'Inquadratura automatica':'la sfocatura')+' accesa: Centro di Controllo (in alto a destra) → Effetti video → spegni Inquadratura automatica e Ritratto',10) }
-    } else { this.afMsg='spenta dal poster'; this._afWarn=false; console.log('[camera] effetti automatici spenti dal poster') }
+    } else { this.afMsg='spenta dalla visual'; this._afWarn=false; console.log('[camera] effetti automatici spenti dalla visual') }
   },
   stop(){ this.running=false; this.hist=[]; clearTimeout(this._afT); (this._capT||[]).forEach(clearTimeout); this._capT=null; this.focusNow=''; this.expoNow=''; if(this.stream){ this.stream.getTracks().forEach(t=>t.stop()); this.stream=null } },
   makeDetector(){
@@ -5573,7 +5573,7 @@ const UI={
     $('#cardBtns').addEventListener('click',e=>{ const b=e.target.closest('[data-card]'); if(b) Show.preview(Number(b.dataset.card)) });
     on('#bSpecNow','click',()=>SpecZoom.manual());
     on('#bShakeNow','click',e=>{ e.currentTarget.blur(); Show.testShake() });
-    on('#bSponsorNow','click',()=>{ if(!CamView.on){ toast('Attiva prima "camera accanto al poster" (sezione Schermo)',4); return } Sponsor.open(true) }); bind('#sCamPos','camPos',String,()=>fit());
+    on('#bSponsorNow','click',()=>{ if(!CamView.on){ toast('Attiva prima "camera accanto alla visual" (sezione Schermo)',4); return } Sponsor.open(true) }); bind('#sCamPos','camPos',String,()=>fit());
     bind('#nHue','ballHue',Number,()=>{ S.ballRGB='' }); bind('#nHueTol','hueTol',Number); bind('#rSat','satMin',Number); bind('#rVal','valMin',Number);
     bind('#sDict','dict',String,()=>Cam.makeDetector()); bind('#nIdA','idA',Number,()=>Cam.makeDetector()); bind('#nIdB','idB',Number,()=>Cam.makeDetector());
     // "Usa ID n per Robot X" nel riquadro Rilevamento (pointerdown: il riquadro si ridisegna 5 volte al secondo)
@@ -5590,7 +5590,7 @@ const UI={
     on('#tModel','input',e=>{ S.ollamaModel=e.target.value.trim(); save() });
     on('#bModels','click',async()=>{ try{ const ms=await Comm.listModels(); $('#dlModels').innerHTML=ms.map(m=>`<option value="${esc(m)}">`).join('');
       toast(`${ms.length} modelli: ${ms.slice(0,6).join(', ')}${ms.length>6?'…':''} (clicca nel campo modello per sceglierne uno)`,7) }catch(e){ toast('Modelli: '+(e.message||e),6) } });
-    bind('#sLang','lang',String,()=>{ this.sync(); Voice.zonosAuto(); if(Voice.zs.ok===true) Voice.zonosWarm(); toast(isIT()?'Frasi e voce in italiano (il poster resta in inglese)':'Lines and voice in English') });
+    bind('#sLang','lang',String,()=>{ this.sync(); Voice.zonosAuto(); if(Voice.zs.ok===true) Voice.zonosWarm(); toast(isIT()?'Frasi e voce in italiano (la visual resta in inglese)':'Lines and voice in English') });
     $('#sZonosVoice').innerHTML=CONFIG.zonos.voices.map(v=>`<option value="${esc(v.id)}">${esc(v.label)}</option>`).join('');
     bind('#sZonosVoice','zonosVoice',String,()=>{ if(Voice.zs.ok===true) Voice.zonosWarm() });   // la prima frase con una voce nuova costa 0,7–1,6 s: si scalda subito
     on('#bZonosCheck','click',async()=>{ await Voice.zonosAuto(); const ok=await Voice.zonosCheck(true); toast('ZONOS3 '+Voice.zs.msg,ok?3:6) });
@@ -5654,7 +5654,7 @@ const UI={
   },
   // rilevamento (campo, robot, palla) disegnato anche sulla camera grande accanto al poster
   overlay(){ S.camOverlay=!S.camOverlay; save(); this.sync(false);
-    toast(S.camOverlay?(S.camSide?'Rilevamento sulla camera grande: acceso':'Rilevamento acceso: accendi anche "camera accanto al poster"'):'Rilevamento sulla camera grande: spento',3) },
+    toast(S.camOverlay?(S.camSide?'Rilevamento sulla camera grande: acceso':'Rilevamento acceso: accendi anche "camera accanto alla visual"'):'Rilevamento sulla camera grande: spento',3) },
   sync(all=true){
     $('#bSim').classList.toggle('on',S.source==='sim'); $('#bCam').classList.toggle('on',S.source==='camera'); $('#bOverlay').classList.toggle('on',!!S.camOverlay);
     if(all){
@@ -5668,7 +5668,7 @@ const UI={
       $('#aiHint').textContent=S.commMode==='ollama'?'Gemma scrive le frasi sul Mac, senza internet. Ollama deve essere acceso. Se Gemma non risponde parlano le frasi pronte.'
         :'Frasi già scritte, scelte in base a quello che succede. Senza internet.';
       $('#sZonosVoice').value=(CONFIG.zonos.voices.find(v=>v.id===S.zonosVoice)||CONFIG.zonos.voices[0]).id;
-      $('#zonosHint').textContent=(isIT()?'Frasi in italiano: parla Lorenzo. ':'')+'Si accende da sola quando apri il poster (10–15 s) e si spegne 20 minuti dopo averlo chiuso. La voce del Mac non si usa mai: se ZONOS3 non è pronto il commentatore si legge ma non si sente.';
+      $('#zonosHint').textContent=(isIT()?'Frasi in italiano: parla Lorenzo. ':'')+'Si accende da sola quando apri la visual (10–15 s) e si spegne 20 minuti dopo averla chiusa. La voce del Mac non si usa mai: se ZONOS3 non è pronto il commentatore si legge ma non si sente.';
       $('#cFans').checked=!!S.fans; $('#tVenue').value=S.venue||CONFIG.venue.name;
       $('#sCamRes').value=String(S.camRes); $('#sCamSize').value=String(S.camSize); $('#rCropX').value=S.cropX; $('#rCropY').value=S.cropY; $('#sCamRot').value=String(Cam.rotK()*90);
       { const r=$('#rZoom'), c=Cam.zoomCap; if(c){ r.min=c.min; r.max=c.max; r.step=c.step; r.value=S.camZoomHW||c.min } else { r.min=1; r.max=3; r.step=.01; r.value=S.camZoom } }
@@ -6413,7 +6413,7 @@ const Replay={
   },
   trigger(sub,kind='Goal'){
     const C=CONFIG.replay; this.kind=kind;
-    if(!this.can()){ this.msg=!S.replayOn?'spento':!CamView.on?'camera accanto al poster non visibile':'camera spenta'; return }
+    if(!this.can()){ this.msg=!S.replayOn?'spento':!CamView.on?'camera accanto alla visual non visibile':'camera spenta'; return }
     if(this.avail()<1){ this.msg='buffer ancora vuoto'; return }
     this.stop(); this.pending={t:now(),gt:G.elapsed}; this.rawSub=sub||''; this.sub=this.rawSub==='Prova'?'Prova':`${kind} · ${this.rawSub}`;   // "Goal · Player A · 00'42"" / "Own Goal · …" (prima per il gol mancava "Goal") this.label='Replay'; this.msg='in arrivo';
   },

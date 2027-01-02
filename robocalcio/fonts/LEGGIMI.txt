@@ -1,4 +1,4 @@
 Metti qui i file del font:
   AutoscapeStraightVar.ttf
-(il Round non si usa più: il poster non lo cerca)
+(il Round non si usa più: la visual non lo cerca)
 (i nomi accettati sono elencati in CONFIG.fonts dentro index.html)

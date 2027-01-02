@@ -1,8 +1,8 @@
 #!/bin/bash
-# Robo Calcio: installa (o aggiorna) l'aiutante che accende da solo la voce ZONOS3 quando si apre il poster.
+# Autogoal: installa (o aggiorna) l'aiutante che accende da solo la voce ZONOS3 quando si apre la visual.
 # Copia voce/aiutante-voce.py in ~/robocalcio-voce/ (fuori da Documenti: macOS non lo blocca) e lo fa partire
 # a ogni accensione del Mac (LaunchAgent ch.robocalcio.voce). Pesa pochi MB; la voce (~2,4 GB) si accende solo
-# con il poster aperto e si spegne da sola 20 minuti dopo che il poster è stato chiuso.
+# con la visual aperta e si spegne da sola 20 minuti dopo che la visual è stata chiusa.
 # Per toglierlo: voce/togli-avvio-automatico.command
 
 set -e
