@@ -50,7 +50,7 @@ Open it on a phone to drive a robot: steering, throttle, lights and micro:bit di
 
 <br>
 
-<a href="https://claudio-ceppi.github.io/creativecoding/robocalcio/"><img src="readme/robo-calcio.svg" width="100%" alt="Robo Calcio"></a>
+<a href="https://claudio-ceppi.github.io/creativecoding/robocalcio/"><img src="readme/autogoal.svg" width="100%" alt="Autogoal"></a>
 
 ### Live poster
 
